@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071d49">
+<title>Contact Us | NEXUS Tutorials</title>
+<meta name="description" content="Contact NEXUS Tutorials for tutorial enquiries, academic support and general questions.">
+<style>
+:root{--navy:#071d49;--deep:#04132f;--gold:#e8b83f;--ink:#17233b;--muted:#68748a;--line:#e4e9f1;--page:#f4f6fb}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--page);line-height:1.6}a{text-decoration:none;color:inherit}
+header{background:var(--deep);border-bottom:1px solid #ffffff20;color:white}.nav{width:min(1120px,calc(100% - 40px));min-height:76px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-weight:800;font-size:17px;letter-spacing:.08em;line-height:1.1}.brand span{display:block;color:var(--gold);font-size:9px;letter-spacing:.27em;margin-top:6px}
+.links{display:flex;align-items:center;gap:26px}.links a{font-size:13px;font-weight:700;color:#dce4f3}.links a:hover,.links .active{color:var(--gold)}.links .back{border:1px solid #e8b83f88;color:var(--gold);padding:8px 14px;border-radius:7px}
+.hero{padding:66px 20px 78px;text-align:center;color:white;background:radial-gradient(circle at 82% 15%,#e8b83f26,transparent 27%),linear-gradient(125deg,var(--deep),var(--navy) 68%,#10366f)}
+.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;margin:0 0 13px}.hero h1{font-size:clamp(36px,5vw,52px);line-height:1.12;letter-spacing:-.035em;margin:0}.hero p{max-width:610px;margin:17px auto 0;color:#d5deed;font-size:15px}
+main{width:min(1080px,calc(100% - 40px));margin:-35px auto 75px;position:relative}.layout{display:grid;grid-template-columns:.85fr 1.35fr;gap:22px}
+.info,.form-panel{background:white;border:1px solid #dce2ed;border-radius:15px;box-shadow:0 18px 55px #071d491a}.info{padding:32px 29px;background:var(--navy);color:white;position:relative;overflow:hidden}.info:after{content:"";position:absolute;width:220px;height:220px;border:1px solid #e8b83f38;border-radius:50%;right:-115px;bottom:-110px;box-shadow:0 0 0 25px #e8b83f09,0 0 0 50px #e8b83f07}
+.info h2,.form-panel h2{margin:0;font-size:23px;letter-spacing:-.02em}.intro{font-size:13px;color:#cbd6e8;margin:10px 0 28px}.info-item{display:flex;gap:13px;align-items:flex-start;margin:22px 0;position:relative;z-index:1}.ico{width:37px;height:37px;flex:0 0 37px;display:grid;place-items:center;border-radius:9px;color:var(--gold);background:#e8b83f1f;border:1px solid #e8b83f3d;font-weight:700}.info-item strong{display:block;font-size:13px;margin-bottom:3px}.info-item p{margin:0;font-size:12px;color:#cbd6e8}.note{border-top:1px solid #ffffff24;margin-top:30px;padding-top:19px;color:#d5deed;font-size:12px;position:relative;z-index:1}
+.form-panel{padding:34px 36px}.form-panel>p{margin:7px 0 24px;color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:17px 16px}.field{display:flex;flex-direction:column;gap:7px}.full{grid-column:1/-1}label{font-size:12px;font-weight:700;color:#293750}.req{color:#c13b32}input,select,textarea{width:100%;border:1px solid #dce3ed;border-radius:8px;padding:12px 13px;color:var(--ink);background:white;outline:none;font:13px Arial;transition:.2s}input,select{min-height:45px}textarea{min-height:135px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:#7997c7;box-shadow:0 0 0 3px #2563eb17}input::placeholder,textarea::placeholder{color:#9aa5b5}
+.submit-row{display:flex;align-items:center;gap:15px;margin-top:21px;flex-wrap:wrap}.submit{border:0;border-radius:8px;background:var(--gold);color:var(--deep);padding:13px 22px;min-height:47px;font-size:13px;font-weight:800;cursor:pointer}.submit:hover{background:#f0c95f}.submit:disabled{opacity:.65;cursor:wait}.privacy{color:#8792a4;font-size:11px}.status{display:none;margin-top:17px;border-radius:8px;padding:11px 13px;font-size:12px}.status.success{display:block;color:#16794b;background:#eaf7f0;border:1px solid #c9ead8}.status.error{display:block;color:#b42318;background:#fff0ef;border:1px solid #f4cfcb}.trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.bottom{text-align:center;color:#7b8799;font-size:12px;margin:27px 0 0}footer{background:#030f25;color:#aebbd0;text-align:center;padding:24px 20px;font-size:11px}footer strong{color:var(--gold);letter-spacing:.08em}
+@media(max-width:760px){.nav{width:calc(100% - 30px);min-height:68px}.links{gap:14px}.links a:not(.back){display:none}.hero{padding:55px 18px 70px}main{width:calc(100% - 28px);margin-top:-30px}.layout{grid-template-columns:1fr}.info{padding:27px 25px}.form-panel{padding:27px 23px}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.submit{width:100%}.privacy{text-align:center;width:100%}}
+</style>
+</head>
+<body>
+<header><nav class="nav" aria-label="Main navigation"><a class="brand" href="index.html">NEXUS<span>TUTORIALS</span></a><div class="links"><a href="index.html">Home</a><a href="about.html">About Us</a><a class="active" href="contact.html">Contact</a><a class="back" href="index.html">Back to Home</a></div></nav></header>
+<section class="hero"><p class="eyebrow">We are here to help</p><h1>Let's talk.</h1><p>Have a question about our tutorials, need academic support, or want to work with us? Send us a message and our team will get back to you.</p></section>
+<main><div class="layout">
+<aside class="info"><h2>Get in touch</h2><p class="intro">We welcome enquiries from students, tutors and anyone interested in what NEXUS Tutorials does.</p>
+<div class="info-item"><div class="ico">✉</div><div><strong>General enquiries</strong><p>Use the contact form to send your question or request.</p></div></div>
+<div class="info-item"><div class="ico">＋</div><div><strong>Tutorial support</strong><p>Ask us about available courses, learning support and tutorial arrangements.</p></div></div>
+<div class="info-item"><div class="ico">▤</div><div><strong>Tutor enquiries</strong><p>Interested in tutoring with NEXUS? Choose the relevant subject in your message.</p></div></div>
+<div class="note">Please provide accurate contact details so that we can respond to your enquiry.</div></aside>
+<section class="form-panel"><h2>Send us a message</h2><p>Complete the form below. Fields marked with <span class="req">*</span> are required.</p>
+<form id="contactForm"><div class="trap" aria-hidden="true"><label for="website">Leave this field empty</label><input id="website" type="text" tabindex="-1" autocomplete="off"></div>
+<div class="grid">
+<div class="field"><label for="fullName">Full name <span class="req">*</span></label><input id="fullName" type="text" placeholder="Enter your full name" maxlength="100" autocomplete="name" required></div>
+<div class="field"><label for="email">Email address <span class="req">*</span></label><input id="email" type="email" placeholder="you@example.com" maxlength="150" autocomplete="email" required></div>
+<div class="field"><label for="phone">Phone / WhatsApp (optional)</label><input id="phone" type="tel" placeholder="e.g. +260..." maxlength="30" autocomplete="tel"></div>
+<div class="field"><label for="subject">Enquiry type <span class="req">*</span></label><select id="subject" required><option value="" disabled selected>Select an enquiry type</option><option>General enquiry</option><option>Tutorial registration</option><option>Course information</option><option>Tutor application</option><option>Technical support</option><option>Partnership / collaboration</option><option>Other</option></select></div>
+<div class="field full"><label for="message">Your message <span class="req">*</span></label><textarea id="message" placeholder="Tell us how we can help..." minlength="10" maxlength="3000" required></textarea></div>
+</div><div class="submit-row"><button class="submit" id="submitBtn" type="submit">Send Message</button><span class="privacy">Your details will only be used to respond to your enquiry.</span></div><div class="status" id="formStatus" role="status" aria-live="polite"></div></form></section>
+</div><p class="bottom">NEXUS Tutorials — supporting understanding, one concept at a time.</p></main>
+<footer>© <span id="year"></span> <strong>NEXUS TUTORIALS</strong>. All rights reserved.</footer>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "REPLACE_WITH_YOUR_FIREBASE_API_KEY",
+  authDomain: "nexus-tutorials.firebaseapp.com",
+  projectId: "nexus-tutorials",
+  storageBucket: "nexus-tutorials.firebasestorage.app",
+  messagingSenderId: "797291123478",
+  appId: "1:797291123478:web:d922190431d58782dbb637"
+};
+const form = document.getElementById("contactForm");
+const submitBtn = document.getElementById("submitBtn");
+const statusBox = document.getElementById("formStatus");
+document.getElementById("year").textContent = new Date().getFullYear();
+let db = null;
+try {
+  if (!firebaseConfig.apiKey.startsWith("REPLACE_")) {
+    db = getFirestore(initializeApp(firebaseConfig));
+  }
+} catch (error) { console.error("Firebase initialisation failed:", error); }
+function showStatus(message, type) { statusBox.textContent = message; statusBox.className = "status " + type; }
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  statusBox.className = "status";
+  if (document.getElementById("website").value.trim()) return;
+  if (!db) { showStatus("The contact form is not connected yet. Add your Firebase Web API key to this file first.", "error"); return; }
+  const data = {
+    fullName: document.getElementById("fullName").value.trim(),
+    email: document.getElementById("email").value.trim().toLowerCase(),
+    phone: document.getElementById("phone").value.trim(),
+    subject: document.getElementById("subject").value,
+    message: document.getElementById("message").value.trim(),
+    status: "new",
+    source: "contact-page",
+    createdAt: serverTimestamp()
+  };
+  if (data.fullName.length < 2 || data.message.length < 10) { showStatus("Please enter your name and a message of at least 10 characters.", "error"); return; }
+  submitBtn.disabled = true; submitBtn.textContent = "Sending...";
+  try {
+    await addDoc(collection(db, "contactMessages"), data);
+    form.reset();
+    showStatus("Your message has been sent successfully. Thank you for contacting NEXUS Tutorials.", "success");
+  } catch (error) {
+    console.error("Message submission failed:", error);
+    showStatus("We could not send your message. Please try again later.", "error");
+  } finally { submitBtn.disabled = false; submitBtn.textContent = "Send Message"; }
+});
+</script>
+</body>
+</html>
