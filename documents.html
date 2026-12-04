@@ -21,49 +21,106 @@ main{max-width:1150px;margin:auto;padding:25px 24px 55px}.crumb{font-size:12px;c
 @media(max-width:500px){.grid,.cats{grid-template-columns:1fr}.course{min-height:125px}.form{grid-template-columns:1fr}.full{grid-column:auto}.doc{padding:10px}.open{padding:8px}}
 </style></head>
 <body>
-<header class="top"><a class="brand" href="index.html"><img src="logo.png" alt="NEXUS logo" onerror="this.style.display='none'"><span>NEXUS<small>TUTORIALS</small></span></a></header>
+<header class="top"><a class="brand" href="dashboard.html"><img src="logo.png" alt="NEXUS logo" onerror="this.style.display='none'"><span>NEXUS<small>TUTORIALS</small></span></a></header>
 <main>
-<div class="crumb"><a href="index.html">Dashboard</a> / <span id="crumb">Documents</span></div>
+<div class="crumb"><a href="dashboard.html">Dashboard</a> / <span id="crumb">Documents</span></div>
 <section id="courses">
  <div class="head"><div><h2>Select a course</h2></div></div><input class="search" id="courseSearch" placeholder="Search courses by name or code..." type="search" style="margin:0 0 15px">
- <div class="grid" id="courseGrid">
-  <button class="course" data-name="Classical Mechanics" data-code="MPH220"><span class="ico">⚛</span><h3>Classical Mechanics</h3><span class="code">MPH220</span></button>
-  <button class="course" data-name="ASTRONOMY" data-code="PHP241"><span class="ico">✦</span><h3>ASTRONOMY</h3><span class="code">PHP241</span></button>
-  <button class="course" data-name="MATHEMATICAL METHODS OF PHYSICS" data-code="MPH210"><span class="ico">∑</span><h3>MATHEMATICAL METHODS OF PHYSICS</h3><span class="code">MPH210</span></button>
- </div>
+ <div class="grid" id="courseGrid"></div>
 </section>
 <section id="categories" class="hidden"><button class="back" id="backCourses">← Back to courses</button><div class="head"><div><h2 id="courseTitle"></h2><p>Select the type of document you want to view.</p></div></div><div class="cats" id="catGrid"></div></section>
 <section id="documents" class="hidden"><button class="back" id="backCats">← Back to document types</button><div class="head"><div><h2 id="catTitle"></h2><p id="courseSubtitle"></p></div></div><input class="search" id="docSearch" placeholder="Search documents..." type="search" style="margin:0 0 15px"><div class="docs" id="docList"></div></section>
 </main>
 <div class="viewer hidden" id="viewer" role="dialog" aria-modal="true"><div class="vhead"><span class="vtitle" id="vtitle"></span><button class="close" id="close" aria-label="Close viewer">×</button></div><div class="vbody" id="vbody"></div></div>
-<script>
-const cats=['Reference Books','Tutorial Sheets','NEXUS Handouts','Lecturer Notes','Others'],symbols=['▤','▧','✎','▥','＋'];
-const examples=[
- {course:'Classical Mechanics',code:'MPH220',category:'Tutorial Sheets',title:'Classical Mechanics Tutorial Sheet 1',source:'drive',url:'https://drive.google.com/drive/'},
- {course:'ASTRONOMY',code:'PHP241',category:'Reference Books',title:'Astronomy Reference Material',source:'drive',url:'https://drive.google.com/drive/'},
- {course:'MATHEMATICAL METHODS OF PHYSICS',code:'MPH210',category:'NEXUS Handouts',title:'Mathematical Methods — Introduction',source:'drive',url:'https://drive.google.com/drive/'}
-];
-let entries=[];try{entries=JSON.parse(localStorage.getItem('nexusDocEntries')||'[]')}catch(e){}
-let course='',code='',category='';
-const el=id=>document.getElementById(id), all=()=>examples.concat(entries);
+<script type="module">
+import { requireAuth, loadCourses, loadPublishedMaterials, embedUrl } from "./nexus.js";
+
+const cats=['Reference Books','Tutorial Sheets','NEXUS Handouts','Lecturer Notes','Others'];
+const symbols=['\u25a4','\u25a7','\u270e','\u25e5','\uff0b'];
+const el=id=>document.getElementById(id);
+let courses=[], docs=[], course=null, category='';
+
+(async()=>{
+  await requireAuth();
+  courses=await loadCourses();
+  docs=(await loadPublishedMaterials()).filter(m=>m.type==='Documents');
+  renderCourses();
+})();
+
 function view(which){['courses','categories','documents'].forEach(x=>el(x).classList.toggle('hidden',x!==which))}
-function selectCourse(name,c){course=name;code=c;el('courseTitle').textContent=name+' ('+c+')';el('catGrid').innerHTML='';
-cats.forEach((x,i)=>{let n=all().filter(r=>r.course===name&&r.code===c&&r.category===x).length;let b=document.createElement('button');b.className='cat';b.innerHTML='<span class="ico">'+symbols[i]+'</span><span><strong>'+x+'</strong><small>'+n+' resource'+(n===1?'':'s')+'</small></span>';b.onclick=()=>selectCategory(x);el('catGrid').append(b)});
-view('categories');el('crumb').textContent=name+' ('+c+')';window.scrollTo(0,0)}
-function selectCategory(x){category=x;el('catTitle').textContent=x;el('courseSubtitle').textContent=course+' ('+code+')';el('docSearch').value='';renderDocs();view('documents');el('crumb').textContent=x;window.scrollTo(0,0)}
-function renderDocs(){let q=el('docSearch').value.toLowerCase().trim(),arr=all().filter(r=>r.course===course&&r.code===code&&r.category===category&&r.title.toLowerCase().includes(q));el('docList').innerHTML='';if(!arr.length){el('docList').innerHTML='<div class="empty">No documents have been uploaded to this section yet.</div>';return}
-arr.forEach(r=>{let d=document.createElement('div');d.className='doc';d.innerHTML='<span class="fileico">'+(r.source==='youtube'?'▶':r.source==='file'?'FILE':'PDF')+'</span><span class="docinfo"><strong></strong><small>'+(r.source==='youtube'?'YouTube resource':r.source==='file'?'Uploaded file':'Google Drive resource')+'</small></span><button class="open">Open</button>';d.querySelector('strong').textContent=r.title;d.querySelector('button').onclick=()=>openResource(r);el('docList').append(d)})}
-function driveURL(url){let m=url.match(/\/d\/([\w-]+)/)||url.match(/[?&]id=([\w-]+)/);return m?'https://drive.google.com/file/d/'+m[1]+'/preview':url}
-function ytURL(url){try{let u=new URL(url),id=u.hostname.includes('youtu.be')?u.pathname.slice(1):u.searchParams.get('v')||(u.pathname.match(/\/embed\/([^/]+)/)||[])[1];return id?'https://www.youtube-nocookie.com/embed/'+id:url}catch(e){return url}}
-function openResource(r){el('vtitle').textContent=r.title;el('vbody').innerHTML='';
- if(r.source==='youtube'||r.source==='drive'){let f=document.createElement('iframe');f.src=r.source==='youtube'?ytURL(r.url):driveURL(r.url);f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;el('vbody').append(f)}
- else if(r.objectURL){if(r.mime==='application/pdf'||r.name.toLowerCase().endsWith('.pdf')){let f=document.createElement('iframe');f.src=r.objectURL;el('vbody').append(f)}else if(r.mime.startsWith('video/')){let v=document.createElement('video');v.src=r.objectURL;v.controls=true;el('vbody').append(v)}else{el('vbody').innerHTML='<div class="msg">Preview may not be available for this file type.<br><a href="'+r.objectURL+'" target="_blank">Open or download file</a></div>'}}
- else{el('vbody').innerHTML='<div class="msg">Unable to preview this item.<br><a href="'+r.url+'" target="_blank">Open resource</a></div>'}
- el('viewer').classList.remove('hidden');document.body.style.overflow='hidden'}
-function closeViewer(){el('viewer').classList.add('hidden');el('vbody').innerHTML='';document.body.style.overflow=''}
-el('close').onclick=closeViewer;el('viewer').onclick=e=>{if(e.target===el('viewer'))closeViewer()};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeViewer()});
-document.querySelectorAll('.course').forEach(b=>b.onclick=()=>selectCourse(b.dataset.name,b.dataset.code));
-el('backCourses').onclick=()=>{view('courses');el('crumb').textContent='Documents'};el('backCats').onclick=()=>selectCourse(course,code);
-el('courseSearch').oninput=e=>document.querySelectorAll('.course').forEach(b=>b.classList.toggle('hidden',!(b.dataset.name+' '+b.dataset.code).toLowerCase().includes(e.target.value.toLowerCase())));
+function courseMatches(d,c){return d.courseId===c.id||d.courseCode===c.code||(d.courseName||'').toLowerCase()===String(c.name).toLowerCase()}
+
+function renderCourses(){
+  const grid=el('courseGrid'); grid.innerHTML='';
+  courses.forEach(c=>{
+    const n=docs.filter(d=>courseMatches(d,c)).length;
+    const b=document.createElement('button'); b.className='course';
+    b.innerHTML='<span class="ico">'+(c.icon||'\u25a4')+'</span><h3></h3><span class="code"></span>';
+    b.querySelector('h3').textContent=c.name;
+    b.querySelector('.code').textContent=c.code;
+    b.onclick=()=>selectCourse(c);
+    grid.append(b);
+  });
+}
+function selectCourse(c){
+  course=c;
+  el('courseTitle').textContent=c.name+' ('+c.code+')';
+  el('catGrid').innerHTML='';
+  cats.forEach((x,i)=>{
+    const n=docs.filter(d=>courseMatches(d,c)&&d.category===x).length;
+    const b=document.createElement('button'); b.className='cat';
+    b.innerHTML='<span class="ico">'+symbols[i]+'</span><span><strong></strong><small></small></span>';
+    b.querySelector('strong').textContent=x;
+    b.querySelector('small').textContent=n+' resource'+(n===1?'':'s');
+    b.onclick=()=>selectCategory(x);
+    el('catGrid').append(b);
+  });
+  view('categories'); el('crumb').textContent=c.name+' ('+c.code+')'; window.scrollTo(0,0);
+}
+function selectCategory(x){
+  category=x;
+  el('catTitle').textContent=x;
+  el('courseSubtitle').textContent=course.name+' ('+course.code+')';
+  el('docSearch').value='';
+  renderDocs();
+  view('documents'); el('crumb').textContent=x; window.scrollTo(0,0);
+}
+function renderDocs(){
+  const q=el('docSearch').value.toLowerCase().trim();
+  const arr=docs.filter(d=>courseMatches(d,course)&&d.category===category&&(d.title||'').toLowerCase().includes(q));
+  el('docList').innerHTML='';
+  if(!arr.length){el('docList').innerHTML='<div class="empty">No documents have been uploaded to this section yet.</div>';return}
+  arr.forEach(r=>{
+    const isFile=!!r.fileUrl;
+    const d=document.createElement('div'); d.className='doc';
+    d.innerHTML='<span class="fileico">'+(isFile?'FILE':'PDF')+'</span><span class="docinfo"><strong></strong><small></small></span><button class="open">Open</button>';
+    d.querySelector('strong').textContent=r.title||'Untitled document';
+    d.querySelector('small').textContent=isFile?(r.fileName||'Uploaded file'):(r.documentUrl&&r.documentUrl.indexOf('drive')>-1?'Google Drive resource':'Document link');
+    d.querySelector('button').onclick=()=>openResource(r);
+    el('docList').append(d);
+  });
+}
+function openResource(r){
+  el('vtitle').textContent=r.title||'Document';
+  el('vbody').innerHTML='';
+  const src=r.fileUrl||r.documentUrl||'';
+  if(src){
+    const f=document.createElement('iframe');
+    f.src=embedUrl(src);
+    f.allow='autoplay; encrypted-media; picture-in-picture';
+    f.allowFullscreen=true;
+    el('vbody').append(f);
+  } else {
+    el('vbody').innerHTML='<div class="msg">No preview is available for this document yet.</div>';
+  }
+  el('viewer').classList.remove('hidden'); document.body.style.overflow='hidden';
+}
+function closeViewer(){el('viewer').classList.add('hidden'); el('vbody').innerHTML=''; document.body.style.overflow=''}
+el('close').onclick=closeViewer;
+el('viewer').onclick=e=>{if(e.target===el('viewer'))closeViewer()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeViewer()});
+el('backCourses').onclick=()=>{view('courses'); el('crumb').textContent='Documents'};
+el('backCats').onclick=()=>{if(course)selectCourse(course); else view('courses')};
+el('courseSearch').oninput=e=>{const q=e.target.value.toLowerCase(); [...el('courseGrid').children].forEach(b=>b.classList.toggle('hidden',!((b.querySelector('h3').textContent+' '+b.querySelector('.code').textContent).toLowerCase().includes(q))))};
 el('docSearch').oninput=renderDocs;
 </script></body></html>
