@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071d49">
+  <meta name="description" content="NEXUS Tutorials — my timetable, courses, assignments and tutorials">
+  <title>My Tasks | NEXUS Tutorials</title>
+  <style>
+    :root {
+      --navy: #071d49;
+      --navy-deep: #04132f;
+      --navy-soft: #102e63;
+      --gold: #e8b83f;
+      --gold-light: #f7df9a;
+      --ink: #10234a;
+      --muted: #66738c;
+      --page: #f4f6fb;
+      --line: #e2e8f3;
+      --white: #fff;
+      --shadow: 0 12px 32px rgba(7, 29, 73, .07);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: var(--ink); background: var(--page); }
+    button { font: inherit; cursor: pointer; }
+    .app { min-height: 100vh; display: flex; }
+    .sidebar {
+      width: 248px; flex: 0 0 248px; min-height: 100vh;
+      background: linear-gradient(180deg, var(--navy) 0%, var(--navy-deep) 100%);
+      color: white; padding: 24px 15px 20px; display: flex; flex-direction: column;
+    }
+    .brand { text-align: center; padding: 2px 8px 30px; }
+    .brand img { width: 88px; height: 88px; object-fit: contain; display: block; margin: 0 auto 7px; }
+    .brand-name { color: var(--gold); font-weight: 800; letter-spacing: 1.5px; font-size: 21px; line-height: 1.05; }
+    .brand-sub { color: #dce5f7; font-size: 9px; letter-spacing: 3px; margin-top: 5px; }
+    .nav-label { color: #91a5c7; font-size: 10px; letter-spacing: 1.6px; padding: 0 13px 10px; text-transform: uppercase; }
+    .nav { display: grid; gap: 7px; }
+    .nav a {
+      display: flex; align-items: center; gap: 14px; min-height: 48px;
+      padding: 0 13px; border-radius: 10px; text-decoration: none;
+      color: #eaf0fb; font-size: 14px; transition: .2s ease;
+    }
+    .nav a:hover { background: rgba(255,255,255,.09); }
+    .nav a.active { background: linear-gradient(100deg, #f3c85e, #e6b33d); color: var(--navy); font-weight: 700; }
+    .nav-icon { width: 22px; text-align: center; font-size: 18px; }
+    .nav-divider { height: 1px; background: rgba(255,255,255,.2); margin: 13px 8px; }
+    .main { min-width: 0; flex: 1; }
+    .topbar {
+      height: 76px; background: var(--navy); color: white; display: flex;
+      align-items: center; justify-content: space-between; padding: 0 34px;
+      box-shadow: 0 3px 12px rgba(0,0,0,.08);
+    }
+    .top-left { display: flex; align-items: center; gap: 18px; }
+    .menu-btn { border: 0; background: transparent; color: white; font-size: 26px; padding: 5px 8px; display: none; }
+    .breadcrumb { color: #d6e0f2; font-size: 13px; }
+    .top-right { display: flex; align-items: center; gap: 23px; }
+    .notif-wrap { position: relative; }
+    .notification { position: relative; width: 34px; height: 38px; border: 0; background: transparent; color: white; padding: 5px; }
+    .notification svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .notification-count { position: absolute; top: 0; right: -2px; min-width: 17px; height: 17px; padding: 0 4px; display: grid; place-items: center; border-radius: 20px; background: #e84b54; color: white; font-size: 10px; font-weight: 700; }
+    .notif-panel { position: absolute; top: 46px; right: 0; width: 330px; max-width: 90vw; background: #fff; color: var(--ink); border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 18px 50px rgba(7,29,73,.18); z-index: 50; display: none; }
+    .notif-panel.show { display: block; }
+    .notif-head { display: flex; justify-content: space-between; align-items: center; padding: 13px 16px; border-bottom: 1px solid var(--line); }
+    .notif-head strong { color: var(--navy); font-size: 14px; }
+    .notif-head small { color: var(--muted); font-size: 11px; font-weight: 700; }
+    .notif-list { max-height: 330px; overflow: auto; }
+    .notif-item { padding: 12px 16px; border-bottom: 1px solid #f1f4fa; }
+    .notif-item:last-child { border-bottom: 0; }
+    .notif-item strong { display: block; font-size: 13px; }
+    .notif-item small { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .notif-item p { margin: 6px 0 0; font-size: 12px; color: #46536c; line-height: 1.45; }
+    .notif-empty { padding: 28px 16px; text-align: center; color: var(--muted); font-size: 12px; }
+    .user { display: flex; align-items: center; gap: 10px; font-size: 13px; color: white; text-decoration: none; }
+    .avatar { width: 37px; height: 37px; border-radius: 50%; background: #d8e2f4; color: var(--navy); display: grid; place-items: center; font-weight: 700; }
+    .content { max-width: 1600px; margin: auto; padding: 28px 30px 36px; }
+    .welcome {
+      min-height: 150px; padding: 26px 34px; border-radius: 15px; overflow: hidden;
+      color: white; background:
+        linear-gradient(90deg, rgba(4,19,47,.98) 0%, rgba(7,29,73,.94) 58%, rgba(7,29,73,.60) 100%),
+        radial-gradient(circle at 83% 50%, #31568a 0, #102d5b 32%, #071d49 70%);
+      display: flex; align-items: center; position: relative; box-shadow: var(--shadow);
+    }
+    .welcome::after { content: "✓"; position: absolute; right: 7%; top: 10px; font-size: 118px; color: rgba(232,184,63,.12); }
+    .welcome-copy { position: relative; z-index: 1; border-left: 5px solid var(--gold); padding-left: 22px; }
+    .welcome h1 { margin: 0 0 8px; font-size: clamp(24px, 3vw, 34px); letter-spacing: -.6px; }
+    .welcome h1 span { color: var(--gold); }
+    .welcome p { margin: 0; color: #e2eaf7; font-size: 15px; }
+    .block { margin-top: 22px; }
+    .block-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 12px; padding: 0 2px; }
+    .block-head h2 { margin: 0; font-size: 18px; }
+    .block-head small { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .upcoming-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .up-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; box-shadow: 0 5px 18px rgba(7,29,73,.035); border-left: 5px solid var(--gold); }
+    .up-card .day { color: var(--navy); font-weight: 800; font-size: 14px; }
+    .up-card .time { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .up-card .course { font-weight: 700; font-size: 13px; margin-top: 9px; color: var(--ink); }
+    .up-card .venue { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .lower-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, .9fr); gap: 18px; margin-top: 20px; }
+    .panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 5px 18px rgba(7,29,73,.035); overflow: hidden; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+    .panel-head h2 { margin: 0; font-size: 17px; }
+    .panel-head small { color: var(--muted); font-size: 11px; font-weight: 600; }
+    .text-link { color: #1764cb; border: 0; background: transparent; font-size: 12px; font-weight: 700; }
+    .tt-wrap { padding: 14px; overflow-x: auto; }
+    table.tt { width: 100%; border-collapse: collapse; min-width: 580px; }
+    table.tt th, table.tt td { border: 1px solid #e6ecf6; padding: 11px 8px; font-size: 12px; text-align: center; vertical-align: top; }
+    table.tt th { background: #eef3fc; color: var(--navy); font-weight: 700; letter-spacing: .3px; }
+    table.tt td.tt-time { background: #f7f9fd; color: var(--muted); font-weight: 700; white-space: nowrap; }
+    table.tt td .tt-course { font-weight: 700; color: var(--navy); }
+    table.tt td .tt-venue { color: var(--muted); font-size: 10px; margin-top: 3px; }
+    table.tt td.empty { background: #fafbfd; color: #aab4c4; }
+    .course-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 16px; }
+    .course-card { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 12px; background: #f7f9fd; border: 1px solid var(--line); }
+    .course-card .cicon { width: 40px; height: 40px; border-radius: 10px; background: var(--navy); color: var(--gold); display: grid; place-items: center; font-size: 18px; flex: 0 0 40px; }
+    .course-card strong { font-size: 13px; display: block; }
+    .course-card small { color: var(--muted); font-size: 11px; }
+    .assign-list, .tut-list { padding: 0 18px; }
+    .assign-item, .tut-item { display: flex; align-items: center; gap: 12px; padding: 14px 3px; border-bottom: 1px solid #edf0f6; }
+    .assign-item:last-child, .tut-item:last-child { border-bottom: 0; }
+    .assign-icon { width: 38px; height: 38px; border-radius: 9px; display: grid; place-items: center; color: #fff; font-weight: 700; flex: 0 0 38px; background: #2167d5; }
+    .badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px; }
+    .badge.overdue { background: #fde7e7; color: #b3261e; }
+    .badge.soon { background: #fff3d9; color: #9a6b00; }
+    .badge.scheduled { background: #e1ecff; color: #1764cb; }
+    .badge.submitted { background: #e3f6e8; color: #1e7a3a; }
+    .tut-date { width: 54px; flex: 0 0 54px; text-align: center; background: var(--navy); color: #fff; border-radius: 8px; padding: 6px 0; }
+    .tut-date .d { font-size: 18px; font-weight: 800; line-height: 1; }
+    .tut-date .m { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+    .empty-note { padding: 24px; color: var(--muted); font-size: 12px; text-align: center; }
+    .sidebar-backdrop { display: none; }
+    @media (max-width: 1050px) {
+      .app { display: block; }
+      .menu-btn { display: inline-block; }
+      .sidebar { position: fixed; z-index: 40; left: -268px; top: 0; width: 248px; height: 100vh; min-height: 0; transition: left .26s ease; box-shadow: 10px 0 30px rgba(0,0,0,.25); }
+      .sidebar.open { left: 0; }
+      .sidebar-backdrop { position: fixed; inset: 0; background: rgba(4,19,47,.5); z-index: 35; display: none; }
+      .sidebar-backdrop.show { display: block; }
+      .upcoming-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lower-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .topbar { height: 64px; padding: 0 15px; }
+      .breadcrumb { display: none; }
+      .top-right { gap: 15px; }
+      .user-name { display: none; }
+      .content { padding: 18px 14px 28px; }
+      .welcome { min-height: 130px; padding: 22px 18px; }
+      .welcome p { font-size: 13px; line-height: 1.5; }
+      .course-grid { grid-template-columns: 1fr; }
+      .notif-panel { right: -8px; }
+    }
+    @media (max-width: 560px) {
+      .upcoming-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <img src="logo.png" alt="NEXUS Tutorials logo" onerror="this.style.display='none'">
+        <div class="brand-name">NEXUS<br>TUTORIALS</div>
+        <div class="brand-sub">LEARN • PRACTISE • EXCEL</div>
+      </div>
+      <div class="nav-label">Learning space</div>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="dashboard.html"><span class="nav-icon">⌂</span><span class="nav-text">Dashboard</span></a>
+        <a class="active" href="task.html"><span class="nav-icon">✓</span><span class="nav-text">Tasks</span></a>
+        <a href="videos.html"><span class="nav-icon">▶</span><span class="nav-text">Videos</span></a>
+        <a href="documents.html"><span class="nav-icon">▤</span><span class="nav-text">Documents</span></a>
+        <a href="pastpapers.html"><span class="nav-icon">▣</span><span class="nav-text">Past Papers</span></a>
+        <a href="quiz.html"><span class="nav-icon">☷</span><span class="nav-text">Quizzes</span></a>
+        <div class="nav-divider"></div>
+        <a href="support.html"><span class="nav-icon">?</span><span class="nav-text">Support</span></a>
+        <a href="admin.html"><span class="nav-icon">▦</span><span class="nav-text">Admin</span></a>
+        <a href="#" id="logoutLink"><span class="nav-icon">⇥</span><span class="nav-text">Logout</span></a>
+      </nav>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="main" id="task">
+      <header class="topbar">
+        <div class="top-left">
+          <button class="menu-btn" id="menuBtn" aria-label="Open navigation">☰</button>
+          <span class="breadcrumb">Student Portal&nbsp; / &nbsp;My Tasks</span>
+        </div>
+        <div class="top-right">
+          <div class="notif-wrap">
+            <button class="notification" type="button" id="notifBtn" aria-label="Notifications" title="Notifications">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg>
+              <span class="notification-count" id="notifCount" style="display:none">0</span>
+            </button>
+            <div class="notif-panel" id="notifPanel" role="dialog" aria-label="Notifications">
+              <div class="notif-head"><strong>Notifications</strong><small id="notifUnreadLabel"></small></div>
+              <div class="notif-list" id="notifList"><div class="notif-empty">Loading notifications…</div></div>
+            </div>
+          </div>
+          <a class="user" href="dashboard.html" aria-label="Your account"><div class="avatar" id="avatar">…</div><span class="user-name" id="userName">Loading…&nbsp; ▾</span></a>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="welcome">
+          <div class="welcome-copy">
+            <h1>My tasks, <span id="welcomeName">there</span></h1>
+            <p>Your timetable, courses, assignments and tutorials — everything you need to stay on track, in one place.</p>
+          </div>
+        </section>
+
+        <section class="block" aria-label="Upcoming tutorials">
+          <div class="block-head"><h2>Upcoming tutorials</h2><small id="upcomingCount">Next sessions</small></div>
+          <div class="upcoming-grid" id="upcomingGrid"><div class="empty-note" style="grid-column:1/-1">Loading your next sessions…</div></div>
+        </section>
+
+        <div class="lower-grid">
+          <section class="panel" aria-labelledby="ttTitle">
+            <div class="panel-head"><h2 id="ttTitle">My timetable</h2><small>Weekly schedule</small></div>
+            <div class="tt-wrap" id="timetableWrap"><div class="empty-note">Loading timetable…</div></div>
+          </section>
+          <section class="panel" aria-labelledby="assignTitle">
+            <div class="panel-head"><h2 id="assignTitle">Assignments</h2><small id="assignCount">Due dates &amp; status</small></div>
+            <div class="assign-list" id="assignList"><div class="empty-note">Loading assignments…</div></div>
+          </section>
+        </div>
+
+        <div class="lower-grid">
+          <section class="panel" aria-labelledby="courseTitle">
+            <div class="panel-head"><h2 id="courseTitle">My courses</h2><small id="courseCount">Enrolled</small></div>
+            <div class="course-grid" id="courseGrid"><div class="empty-note" style="grid-column:1/-1">Loading courses…</div></div>
+          </section>
+          <section class="panel" aria-labelledby="tutTitle">
+            <div class="panel-head"><h2 id="tutTitle">My tutorials</h2><small id="tutorialCount">Sessions</small></div>
+            <div class="tut-list" id="tutorialList"><div class="empty-note">Loading tutorials…</div></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    // Self-contained: Firebase config + helpers inlined so the page runs under
+    // file:// and on a static host, matching dashboard.html.
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+    import { getFirestore, collection, getDocs, getDoc, doc, query, where, orderBy, limit } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCQ07NiBnLXoknEX6uOwv3vRmMO0LptxeM",
+      authDomain: "nexus-tutorials.firebaseapp.com",
+      projectId: "nexus-tutorials",
+      storageBucket: "nexus-tutorials.firebasestorage.app",
+      messagingSenderId: "797291123478",
+      appId: "1:797291123478:web:d922190431d58782dbb637",
+      measurementId: "G-BDGR13DP16"
+    };
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const $ = id => document.getElementById(id);
+    const escapeHtml = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const fmtDate = v => { try { const d = v?.toDate ? v.toDate() : new Date(v); return isNaN(d) ? "—" : d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); } catch { return "—"; } };
+    const fmtDateTime = v => { try { const d = v?.toDate ? v.toDate() : new Date(v); return isNaN(d) ? "—" : d.toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch { return "—"; } };
+    const initials = name => { const p = String(name || "").trim().split(/\s+/).filter(Boolean); return ((p[0]?.[0] || "") + (p[1]?.[0] || "")).toUpperCase(); };
+    const firstName = name => String(name || "").trim().split(/\s+/)[0] || "there";
+
+    async function getUserProfile(uid) { try { const s = await getDoc(doc(db, "users", uid)); return s.exists() ? s.data() : {}; } catch { return {}; } }
+    function requireAuth() { return new Promise(resolve => { onAuthStateChanged(auth, u => { if (u) resolve(u); else window.location.href = "login.html"; }); }); }
+    async function doLogout() { if (!confirm("Are you sure you want to log out?")) return; try { await signOut(auth); } catch {} window.location.href = "login.html"; }
+    // Track Firestore read failures so we can tell the user it's a permissions
+    // problem (real data exists but can't be read) rather than "no data yet".
+    const readErrors = [];
+    async function loadCollection(name) {
+      try { const snap = await getDocs(collection(db, name)); return snap.docs.map(d => ({ id: d.id, ...d.data() })); }
+      catch (e) { console.warn("Could not load " + name, e); readErrors.push({ name, code: e?.code || String(e) }); return []; }
+    }
+    async function loadCourses() {
+      try { const snap = await getDocs(collection(db, "courses")); return snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""))); }
+      catch (e) { console.warn("Could not load courses", e); readErrors.push({ name: "courses", code: e?.code || String(e) }); return []; }
+    }
+    async function loadPublishedMaterials() { try { const snap = await getDocs(query(collection(db, "learningMaterials"), where("status", "==", "published"))); return snap.docs.map(d => ({ id: d.id, ...d.data() })); } catch (e) { console.warn(e); return []; } }
+    async function loadAnnouncements() { try { const snap = await getDocs(query(collection(db, "announcements"), orderBy("createdAt", "desc"), limit(20))); return snap.docs.map(d => ({ id: d.id, ...d.data() })); } catch (e) { console.warn(e); return []; } }
+
+    const WD = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+
+    /* ---------- sidebar drawer ---------- */
+    const sidebar = $("sidebar"), menuBtn = $("menuBtn"), backdrop = $("sidebarBackdrop");
+    function closeDrawer() { sidebar.classList.remove("open"); backdrop.classList.remove("show"); }
+    menuBtn.addEventListener("click", e => { e.stopPropagation(); const open = sidebar.classList.toggle("open"); backdrop.classList.toggle("show", open); });
+    backdrop.addEventListener("click", closeDrawer);
+    document.addEventListener("click", e => { if (sidebar.classList.contains("open") && !sidebar.contains(e.target) && !menuBtn.contains(e.target) && !backdrop.contains(e.target)) closeDrawer(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { closeDrawer(); $("notifPanel").classList.remove("show"); } });
+    sidebar.querySelectorAll(".nav a").forEach(a => a.addEventListener("click", closeDrawer));
+
+    /* ---------- auth + personalisation ---------- */
+    const user = await requireAuth();
+    let displayName = "Student";
+    if (user) {
+      const profile = await getUserProfile(user.uid);
+      displayName = profile.fullName || profile.name || user.displayName || (user.email ? user.email.split("@")[0] : "Student");
+      $("welcomeName").textContent = firstName(displayName);
+      $("userName").innerHTML = escapeHtml(displayName) + "&nbsp; ▾";
+      $("avatar").textContent = initials(displayName) || (user.email ? user.email[0].toUpperCase() : "U");
+    }
+
+    /* ---------- renderers ---------- */
+    function renderCourses(courses) {
+      const grid = $("courseGrid");
+      if (!courses.length) { grid.innerHTML = '<div class="empty-note" style="grid-column:1/-1">No courses enrolled yet. Courses added by your admin will appear here.</div>'; $("courseCount").textContent = ""; return; }
+      grid.innerHTML = courses.map(c => `<div class="course-card"><div class="cicon">${escapeHtml(c.icon || (c.code && c.code[0]) || "▤")}</div><div style="min-width:0"><strong>${escapeHtml(c.name || c.code || "Course")}</strong><small>${escapeHtml(c.code || "")}</small></div></div>`).join("");
+      $("courseCount").textContent = courses.length + " course" + (courses.length === 1 ? "" : "s");
+    }
+    function renderTimetable(tt) {
+      const wrap = $("timetableWrap");
+      const slots = [...new Set(tt.map(s => s.start))].sort();
+      if (!slots.length) { wrap.innerHTML = '<div class="empty-note">No timetable has been set yet.</div>'; return; }
+      let html = '<table class="tt"><thead><tr><th>Time</th>' + DAYS.map(d => `<th>${d}</th>`).join("") + '</tr></thead><tbody>';
+      for (const slot of slots) {
+        html += `<tr><td class="tt-time">${escapeHtml(slot)}</td>`;
+        for (const day of DAYS) {
+          const s = tt.find(x => x.day === day && x.start === slot);
+          html += s
+            ? `<td><div class="tt-course">${escapeHtml(s.courseCode || "")}</div><div class="tt-venue">${escapeHtml(s.venue || "")}</div></td>`
+            : `<td class="empty">—</td>`;
+        }
+        html += "</tr>";
+      }
+      html += "</tbody></table>";
+      wrap.innerHTML = html;
+    }
+    function renderUpcoming(items) {
+      const grid = $("upcomingGrid");
+      if (!items.length) { grid.innerHTML = '<div class="empty-note" style="grid-column:1/-1">No upcoming tutorials scheduled. New sessions will appear here.</div>'; $("upcomingCount").textContent = ""; return; }
+      grid.innerHTML = items.slice(0, 4).map(s => {
+        const d = s.date;
+        return `<div class="up-card"><div class="day">${d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</div>` +
+          `<div class="time">${escapeHtml(s.start || "")}–${escapeHtml(s.end || "")}</div>` +
+          `<div class="course">${escapeHtml(s.courseCode || "")} · ${escapeHtml(s.courseName || "")}</div>` +
+          `<div class="venue">${escapeHtml(s.venue || "")} · ${escapeHtml(s.tutor || "")}</div></div>`;
+      }).join("");
+      $("upcomingCount").textContent = items.length + " upcoming";
+    }
+    function renderTutorials(items) {
+      const list = $("tutorialList");
+      if (!items.length) { list.innerHTML = '<div class="empty-note">No tutorial sessions on record yet.</div>'; $("tutorialCount").textContent = ""; return; }
+      list.innerHTML = items.slice(0, 14).map(s => {
+        const d = s.date;
+        return `<div class="tut-item"><div class="tut-date"><div class="d">${d.getDate()}</div><div class="m">${d.toLocaleDateString(undefined, { month: "short" })}</div></div>` +
+          `<div style="flex:1;min-width:0"><strong>${escapeHtml(s.title || s.courseName || "Tutorial session")}</strong>` +
+          `<small style="display:block;color:var(--muted);font-size:11px;margin-top:3px">${escapeHtml(s.courseCode || "")} · ${escapeHtml(s.start || "")}–${escapeHtml(s.end || "")} · ${escapeHtml(s.venue || "")} · ${escapeHtml(s.tutor || "")}</small></div></div>`;
+      }).join("");
+      $("tutorialCount").textContent = items.length + " session" + (items.length === 1 ? "" : "s");
+    }
+    function renderAssignments(items) {
+      const list = $("assignList");
+      if (!items.length) { list.innerHTML = '<div class="empty-note">No assignments posted yet. New assignments from your tutors will appear here with due dates.</div>'; $("assignCount").textContent = ""; return; }
+      const now = Date.now();
+      list.innerHTML = items.map(a => {
+        const due = a.dueAt?.toDate ? a.dueAt.toDate() : new Date(a.dueAt);
+        let badge;
+        if (a.status === "submitted") badge = '<span class="badge submitted">Submitted</span>';
+        else if (isNaN(due)) badge = '<span class="badge scheduled">Open</span>';
+        else if (due.getTime() < now) badge = '<span class="badge overdue">Overdue</span>';
+        else if (due.getTime() - now <= 3 * 86400000) badge = '<span class="badge soon">Due soon</span>';
+        else badge = '<span class="badge scheduled">Scheduled</span>';
+        return `<div class="assign-item"><div class="assign-icon">✎</div>` +
+          `<div style="flex:1;min-width:0"><strong>${escapeHtml(a.title || "Assignment")}</strong>` +
+          `<small style="display:block;color:var(--muted);font-size:11px;margin-top:3px">${escapeHtml(a.courseCode || a.courseName || "")}${a.description ? ` · ${escapeHtml(String(a.description).slice(0, 80))}` : ""}</small></div>` +
+          `<div style="text-align:right;white-space:nowrap"><div style="font-size:10px;color:var(--muted)">Due</div><strong style="font-size:12px">${fmtDate(due)}</strong><div style="margin-top:5px">${badge}</div></div></div>`;
+      }).join("");
+      $("assignCount").textContent = items.length + " assignment" + (items.length === 1 ? "" : "s");
+    }
+
+    /* ---------- notifications (shared read state with dashboard) ---------- */
+    const SEEN_KEY = "nexus_dash_seen_v1";
+    const seenIds = () => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "[]"); } catch { return []; } };
+    const markSeen = ids => { const s = new Set(seenIds()); ids.forEach(i => s.add(i)); localStorage.setItem(SEEN_KEY, JSON.stringify([...s])); };
+    let notifIds = [];
+    function renderNotifications(notes) {
+      const seen = new Set(seenIds());
+      const unread = notes.filter(n => !seen.has(n.id)).length;
+      const badge = $("notifCount");
+      if (unread > 0) { badge.textContent = unread > 99 ? "99+" : unread; badge.style.display = ""; } else { badge.style.display = "none"; }
+      $("notifUnreadLabel").textContent = unread > 0 ? unread + " unread" : "";
+      notifIds = notes.map(n => n.id);
+      const list = $("notifList");
+      if (!notes.length) { list.innerHTML = '<div class="notif-empty">No notifications yet.</div>'; return; }
+      list.innerHTML = notes.map(n => `<div class="notif-item"><strong>${escapeHtml(n.title)}</strong><small>${escapeHtml(n.kind)} · ${fmtDateTime(n.date)}</small>${n.body ? `<p>${escapeHtml(n.body.slice(0, 140))}</p>` : ""}</div>`).join("");
+    }
+    async function buildNotifications(published) {
+      const anns = await loadAnnouncements();
+      const notes = [];
+      anns.forEach(a => notes.push({ id: "ann_" + a.id, kind: "Announcement", title: a.title || "Announcement", body: a.message || a.body || "", date: a.createdAt }));
+      const cutoff = Date.now() - 60 * 24 * 3600 * 1000;
+      published.forEach(m => {
+        const ts = (m.publishedAt || m.createdAt)?.seconds ? (m.publishedAt || m.createdAt).seconds * 1000 : 0;
+        if (ts >= cutoff) notes.push({ id: "mat_" + m.id, kind: (m.type || "Resource") + " published", title: m.title || m.topic || "New resource", body: (m.courseName || m.courseCode || "General") + " · " + (m.type || ""), date: m.publishedAt || m.createdAt });
+      });
+      notes.sort((a, b) => ((b.date?.seconds || 0) - (a.date?.seconds || 0)));
+      renderNotifications(notes);
+    }
+    $("notifBtn").addEventListener("click", e => {
+      e.stopPropagation();
+      const panel = $("notifPanel");
+      const show = !panel.classList.contains("show");
+      panel.classList.toggle("show", show);
+      if (show) { markSeen(notifIds); $("notifCount").style.display = "none"; $("notifUnreadLabel").textContent = ""; }
+    });
+    document.addEventListener("click", e => { const panel = $("notifPanel"); if (panel.classList.contains("show") && !panel.contains(e.target) && !$("notifBtn").contains(e.target)) panel.classList.remove("show"); });
+
+    $("logoutLink").addEventListener("click", e => { e.preventDefault(); doLogout(); });
+
+    /* ---------- initial load (live Firestore data only — no sample fallbacks) ---------- */
+    (async () => {
+      const [courses, timetable, tutorials, assignments, published] = await Promise.all([
+        loadCourses(), loadCollection("timetable"), loadCollection("tutorials"), loadCollection("assignments"), loadPublishedMaterials()
+      ]);
+      const tt = timetable.map(normalizeTT).filter(s => s.day && s.start);
+      renderCourses(courses);
+      renderTimetable(tt);
+      renderAssignments(assignments.map(normalizeAssign).sort((a, b) => {
+        const av = a.due?.getTime() || Infinity, bv = b.due?.getTime() || Infinity;
+        return av - bv;
+      }));
+      const now = new Date();
+      const realTuts = tutorials.map(normalizeTut).filter(t => t.date);
+      renderUpcoming(realTuts.filter(t => t.date >= now).sort((a, b) => a.date - b.date));
+      renderTutorials(realTuts.sort((a, b) => b.date - a.date));
+      buildNotifications(published);
+      showReadErrors();
+    })();
+
+    // If any Firestore read was denied (security rules), tell the user plainly
+    // so they know it's an access issue, not an empty database.
+    function showReadErrors() {
+      const denied = readErrors.filter(e => /permission|denied|unauthor/i.test(e.code));
+      if (!denied.length) return;
+      const names = [...new Set(denied.map(e => e.name))].join(", ");
+      const banner = document.createElement("div");
+      banner.style.cssText = "margin-top:16px;padding:13px 16px;border-radius:10px;background:#fde7e7;border:1px solid #f3c4c4;color:#b3261e;font-size:13px;line-height:1.5";
+      banner.innerHTML = "Couldn't read some live data from Firestore (" + escapeHtml(names) + "). This is usually a <b>security-rules</b> issue — your data may exist but the page isn't allowed to read it. Allow authenticated reads on these collections in the Firebase Console → Firestore → Rules.";
+      const content = document.querySelector(".content");
+      if (content) content.insertBefore(banner, content.firstChild);
+    }
+
+    // Normalisers — accept a few field-name variants from Firestore.
+    function normalizeTT(s) {
+      let day = s.day || s.weekday;
+      if (typeof day === "number") day = Object.keys(WD).find(k => WD[k] === day);
+      return { day, start: s.start || s.startTime, end: s.end || s.endTime, courseCode: s.courseCode || s.code, courseName: s.courseName || s.course, venue: s.venue || s.room, tutor: s.tutor || s.tutorName };
+    }
+    function normalizeTut(t) {
+      const date = t.date?.toDate ? t.date.toDate() : (t.date ? new Date(t.date) : null);
+      return { title: t.title || t.topic, courseCode: t.courseCode || t.code, courseName: t.courseName || t.course, date, start: t.start || t.startTime, end: t.end || t.endTime, venue: t.venue || t.room, tutor: t.tutor || t.tutorName };
+    }
+    function normalizeAssign(a) {
+      const due = a.dueAt?.toDate ? a.dueAt.toDate() : (a.dueAt ? new Date(a.dueAt) : null);
+      return { title: a.title || a.name, courseCode: a.courseCode || a.code, courseName: a.courseName || a.course, dueAt: a.dueAt, due, description: a.description || a.notes, status: a.status };
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#071d49">
+<title>Quizzes | NEXUS Tutorials</title>
+<style>
+:root{--navy:#071d49;--gold:#e8b83f;--bg:#f4f6fb;--muted:#68758b;--line:#e5eaf2;--green:#168454;--red:#c44848}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#17233b;font-family:Arial,Helvetica,sans-serif}
+header{height:70px;background:var(--navy);display:flex;align-items:center;padding:0 6%;gap:13px;box-shadow:0 3px 12px #06163520}
+.logo{width:43px;height:43px;object-fit:contain}.brand{color:#fff;font-weight:800;letter-spacing:.7px;font-size:17px}.brand span{display:block;color:var(--gold);font-size:10px;letter-spacing:2px;margin-top:3px}
+main{width:min(1050px,92%);margin:32px auto 60px}.back{display:none;border:1px solid #dce3ee;background:#fff;color:var(--navy);padding:10px 14px;border-radius:9px;font-weight:700;cursor:pointer;margin-bottom:20px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:1.7px;color:#9a741b;text-transform:uppercase;margin:0 0 8px}h1{font-size:27px;color:var(--navy);margin:0 0 7px}.subtitle{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.topline{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}.step{background:#fff;border:1px solid var(--line);padding:9px 13px;border-radius:10px;color:#66738a;font-size:12px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}.course-card,.quiz-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;text-align:left;transition:.18s}
+.course-card{cursor:pointer;min-height:140px;display:flex;flex-direction:column;justify-content:space-between}.course-card:hover,.quiz-card:hover{border-color:#d5b45d;box-shadow:0 10px 25px #10264a0d;transform:translateY(-2px)}
+.code{display:inline-flex;align-self:flex-start;background:#edf2fb;color:var(--navy);font-weight:800;font-size:11px;letter-spacing:.7px;padding:7px 10px;border-radius:7px}
+.course-card h2{font-size:16px;line-height:1.4;color:var(--navy);margin:17px 0}.card-foot{display:flex;justify-content:space-between;align-items:center;color:#77849a;font-size:12px}.arrow{font-size:19px;color:#b18a2c}
+.quiz-card{display:flex;flex-direction:column;gap:13px}.quiz-card h2{font-size:16px;color:var(--navy);line-height:1.4;margin:0}.quiz-meta{display:flex;flex-wrap:wrap;gap:8px}.meta{background:#f2f5fa;border-radius:7px;padding:7px 9px;font-size:11px;color:#64728a}.meta strong{color:#243654}.course-label{font-size:11px;color:#7c8799;margin-top:-7px}
+.btn{border:1px solid #dce3ee;background:#fff;color:var(--navy);padding:11px 14px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}.btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}.btn.gold{background:var(--gold);color:#04132f;border-color:var(--gold)}.btn:disabled{opacity:.5;cursor:not-allowed}.quiz-card .btn{width:100%;margin-top:auto}
+.empty{background:#fff;border:1px dashed #cbd5e3;border-radius:14px;text-align:center;padding:45px 20px;margin-top:24px}.empty h3{color:var(--navy);margin:0 0 7px;font-size:16px}.empty p{color:var(--muted);font-size:13px;margin:0}
+.notice{margin-top:18px;padding:13px 15px;border-radius:10px;background:#fff8e6;border:1px solid #f0dfae;color:#775d20;font-size:12px;line-height:1.5}
+.quiz-shell{margin-top:24px;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}.quiz-bar{background:var(--navy);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:15px}.quiz-bar-title{font-size:14px;font-weight:700}.timer{font-variant-numeric:tabular-nums;background:#ffffff1a;border:1px solid #ffffff30;padding:9px 12px;border-radius:8px;font-weight:800;white-space:nowrap}.timer.warning{background:#7d2525;color:#fff}
+.progress-wrap{height:5px;background:#e9edf4}.progress{height:5px;background:var(--gold);transition:width .2s}.quiz-content{padding:23px}.question-head{display:flex;justify-content:space-between;gap:10px;color:#7a879a;font-size:12px;margin-bottom:13px}.question-text{font-size:18px;color:var(--navy);font-weight:700;line-height:1.5;margin:0 0 20px}
+.options{display:grid;gap:10px}.option{display:flex;align-items:flex-start;gap:11px;border:1px solid var(--line);border-radius:10px;padding:13px;cursor:pointer;font-size:14px;line-height:1.45;transition:.15s}.option:hover{border-color:#c8ad62;background:#fffdf7}.option input{margin-top:2px;accent-color:var(--navy);width:16px;height:16px;flex:0 0 auto}.option.selected{border-color:var(--navy);background:#f2f5fb}
+.quiz-controls{display:flex;justify-content:space-between;gap:10px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}.quiz-controls .right{display:flex;gap:9px}.question-nav{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px}.q-dot{width:32px;height:32px;border:1px solid var(--line);background:#fff;border-radius:8px;color:#65738a;font-size:11px;cursor:pointer}.q-dot.current{background:var(--navy);color:#fff;border-color:var(--navy)}.q-dot.answered{border-color:#9ab9a8;background:#eff8f2;color:#17643f}
+.result{margin-top:24px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px}.score-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.score-circle{width:92px;height:92px;border-radius:50%;border:7px solid #e7edf5;display:grid;place-items:center;color:var(--navy);font-size:21px;font-weight:800}.score-copy h2{margin:0 0 6px;color:var(--navy);font-size:22px}.score-copy p{margin:0;color:var(--muted);font-size:13px}.comment{margin-top:17px;padding:13px 15px;background:#f3f6fb;border-radius:10px;color:#40516c;font-size:13px;line-height:1.5}
+.review-title{font-size:17px;color:var(--navy);margin:26px 0 13px}.review-item{border:1px solid var(--line);border-radius:11px;padding:16px;margin-top:11px}.review-item h3{font-size:14px;color:var(--navy);margin:0 0 12px;line-height:1.5}.answer-line{font-size:13px;line-height:1.5;margin:7px 0;color:#58667b}.answer-line.correct{color:var(--green);font-weight:700}.answer-line.wrong{color:var(--red);font-weight:700}.explanation{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}.explanation summary{font-size:13px;color:var(--navy);font-weight:700;cursor:pointer}.explanation p{font-size:13px;color:#5e6c81;line-height:1.6;margin:9px 0 0}.result-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+footer{text-align:center;color:#929db0;font-size:11px;padding:25px 10px 35px}[hidden]{display:none!important}
+@media(max-width:720px){header{height:65px;padding:0 4%}.logo{width:38px;height:38px}main{margin:27px auto 45px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.course-card,.quiz-card{padding:16px}.course-card h2{font-size:14px}.topline{gap:8px}.step{font-size:11px;padding:8px}.quiz-content{padding:17px}.quiz-bar{padding:13px 15px}.question-text{font-size:16px}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}.course-card{min-height:118px}.topline{display:block}.step{display:inline-block;margin-top:12px}.quiz-controls{flex-wrap:wrap}.quiz-controls .right{width:100%}.quiz-controls .right .btn{flex:1}}
+</style></head>
+<body>
+<header><img class="logo" src="logo.png" alt="NEXUS Tutorials logo" onerror="this.style.display='none'"><div class="brand">NEXUS <span>TUTORIALS</span></div></header>
+<main>
+<button class="back" id="backBtn" type="button">← Back</button>
+<div class="topline"><div><p class="eyebrow" id="eyebrow">Knowledge check</p><h1 id="title">Select a course</h1><p class="subtitle" id="subtitle">Choose a course to see the quizzes available for it.</p></div><div class="step" id="step">Step 1 of 3</div></div>
+<section id="coursesView" class="grid"></section><section id="quizzesView" hidden></section><section id="takingView" hidden></section><section id="resultsView" hidden></section>
+</main><footer>© <span id="year"></span> NEXUS Tutorials. All rights reserved.</footer>
+<script type="module">
+import { requireAuth, loadCourses, loadPublishedMaterials } from "./nexus.js";
+
+let courses=[], quizzes=[];
+let currentCourse=null,currentQuiz=null,currentIndex=0,answers=[],remaining=0,timer=null,startedAt=null;
+const $=id=>document.getElementById(id),progressKey=id=>"nexus_quiz_progress_"+id,resultKey=id=>"nexus_quiz_result_"+id;
+function setHeader(e,t,s,step,back){$("eyebrow").textContent=e;$("title").textContent=t;$("subtitle").textContent=s;$("step").textContent=step;$("backBtn").style.display=back?"inline-block":"none"}
+function show(view){["coursesView","quizzesView","takingView","resultsView"].forEach(id=>$(id).hidden=id!==view)}
+function loadProgress(id){try{return JSON.parse(localStorage.getItem(progressKey(id))||"null")}catch(e){return null}}
+function loadResult(id){try{return JSON.parse(localStorage.getItem(resultKey(id))||"null")}catch(e){return null}}
+function renderCourses(){
+$("coursesView").innerHTML=courses.map(c=>`<button class="course-card" data-course="${c.code}" type="button"><span class="code">${c.code}</span><h2>${c.name}</h2><span class="card-foot"><span>View available quizzes</span><span class="arrow">\u2192</span></span></button>`).join("");
+$("coursesView").querySelectorAll("[data-course]").forEach(b=>b.addEventListener("click",()=>openCourse(b.dataset.course)));
+}
+function openCourse(code){
+currentCourse=courses.find(c=>c.code===code);if(!currentCourse)return;
+const list=quizzes.filter(q=>q.course===code);
+setHeader(currentCourse.code,"Available quizzes",currentCourse.name+" \u00b7 Select a quiz to begin or resume.","Step 2 of 3",true);
+if(!list.length){$("quizzesView").innerHTML='<div class="empty"><h3>No quizzes available yet</h3><p>There are currently no quizzes uploaded for this course.</p></div>'}
+else $("quizzesView").innerHTML='<div class="grid">'+list.map(q=>{const saved=loadProgress(q.id),result=loadResult(q.id),label=result?"Restart quiz":saved?"Resume quiz":"Start quiz";return `<article class="quiz-card"><span class="code">${q.course}</span><h2>${q.topic}</h2><div class="course-label">${currentCourse.name}</div><div class="quiz-meta"><span class="meta">Duration: <strong>${q.duration} min</strong></span><span class="meta"><strong>${q.questions.length}</strong> questions</span></div><button class="btn ${saved&&!result?'gold':'primary'}" data-quiz="${q.id}">${label}</button>${result?'<div class="course-label">Previous score: '+result.score+'/'+q.questions.length+'</div>':''}</article>`}).join("")+'</div>';
+$("quizzesView").querySelectorAll("[data-quiz]").forEach(b=>b.addEventListener("click",()=>startQuiz(b.dataset.quiz,!!loadResult(b.dataset.quiz))));show("quizzesView");
+}
+function saveProgress(){if(currentQuiz)localStorage.setItem(progressKey(currentQuiz.id),JSON.stringify({answers,remaining,currentIndex,startedAt}))}
+function startQuiz(id,restart=false){
+currentQuiz=quizzes.find(q=>q.id===id);if(!currentQuiz)return;
+if(restart){localStorage.removeItem(resultKey(id));localStorage.removeItem(progressKey(id));}
+const saved=loadProgress(id);
+if(saved){answers=saved.answers||Array(currentQuiz.questions.length).fill(null);remaining=typeof saved.remaining==="number"?saved.remaining:currentQuiz.duration*60;currentIndex=Math.min(saved.currentIndex||0,currentQuiz.questions.length-1);startedAt=saved.startedAt||Date.now()}
+else{answers=Array(currentQuiz.questions.length).fill(null);remaining=currentQuiz.duration*60;currentIndex=0;startedAt=Date.now();saveProgress()}
+setHeader(currentQuiz.course,currentQuiz.topic,"Answer each question. Your progress is saved automatically.","Quiz in progress",false);show("takingView");renderQuestion();startTimer();
+}
+function startTimer(){clearInterval(timer);updateTimer();timer=setInterval(()=>{remaining=Math.max(0,remaining-1);saveProgress();updateTimer();if(remaining<=0){clearInterval(timer);submitQuiz(true)}},1000)}
+function updateTimer(){const el=$("timer");if(!el)return;const m=Math.floor(Math.max(0,remaining)/60),s=Math.max(0,remaining)%60;el.textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");el.classList.toggle("warning",remaining<=60)}
+function renderQuestion(){
+const q=currentQuiz.questions[currentIndex],answered=answers.filter(a=>a!==null).length;
+$("takingView").innerHTML=`<div class="quiz-shell"><div class="quiz-bar"><div><div class="quiz-bar-title">${currentQuiz.topic}</div><div style="font-size:11px;opacity:.75;margin-top:4px">${currentQuiz.course} \u00b7 ${currentQuiz.questions.length} questions</div></div><div class="timer" id="timer">--:--</div></div><div class="progress-wrap"><div class="progress" style="width:${answered/currentQuiz.questions.length*100}%"></div></div><div class="quiz-content"><div class="question-head"><span>Question ${currentIndex+1} of ${currentQuiz.questions.length}</span><span>${answered} answered</span></div><p class="question-text">${q.q}</p><div class="options">${q.options.map((op,i)=>`<label class="option ${answers[currentIndex]===i?'selected':''}"><input type="radio" name="answer" value="${i}" ${answers[currentIndex]===i?'checked':''}><span>${String.fromCharCode(65+i)}. ${op}</span></label>`).join("")}</div><div class="quiz-controls"><button class="btn" id="quitQuiz" type="button">Quit quiz</button><div class="right"><button class="btn" id="previous" ${currentIndex===0?'disabled':''}>Previous</button>${currentIndex<currentQuiz.questions.length-1?'<button class="btn primary" id="next">Next question</button>':'<button class="btn gold" id="submit">Submit quiz</button>'}</div></div><div class="question-nav">${currentQuiz.questions.map((_,i)=>`<button class="q-dot ${i===currentIndex?'current':''} ${answers[i]!==null?'answered':''}" data-index="${i}">${i+1}</button>`).join("")}</div></div></div>`;
+$("takingView").querySelectorAll('input[name="answer"]').forEach(input=>input.addEventListener("change",()=>{answers[currentIndex]=Number(input.value);saveProgress();renderQuestion()}));
+$("quitQuiz").addEventListener("click",()=>{if(confirm("Quit this quiz for now? Your answers and remaining time will be saved, and you can resume from this exact point.")){clearInterval(timer);saveProgress();openCourse(currentCourse.code);}});
+$("previous").addEventListener("click",()=>{currentIndex--;saveProgress();renderQuestion()});const next=$("next");if(next)next.addEventListener("click",()=>{currentIndex++;saveProgress();renderQuestion()});
+const submit=$("submit");if(submit)submit.addEventListener("click",()=>{if(confirm("Are you sure you want to submit this quiz? You cannot change your answers after submitting."))submitQuiz(false)});
+$("takingView").querySelectorAll("[data-index]").forEach(b=>b.addEventListener("click",()=>{currentIndex=Number(b.dataset.index);saveProgress();renderQuestion()}));updateTimer();
+}
+function submitQuiz(auto=false){
+clearInterval(timer);timer=null;const score=currentQuiz.questions.reduce((n,q,i)=>n+(answers[i]===q.answer?1:0),0),result={score,answers:[...answers],autoSubmitted:auto,submittedAt:Date.now()};
+localStorage.setItem(resultKey(currentQuiz.id),JSON.stringify(result));localStorage.removeItem(progressKey(currentQuiz.id));renderResults(result);
+}
+function scoreComment(score,total){const p=score/total*100;if(p===100)return"Excellent work! You answered every question correctly. Keep up the great effort.";if(p>=75)return"Very good work! You have a strong understanding of this topic. Review the few questions you missed.";if(p>=50)return"Good effort. You understand some of the key ideas, but more revision will help you improve.";if(p>0)return"You are making progress. Go through the corrections and explanations carefully, then revise the topic.";return"Keep practising. Read the explanations, revisit the topic notes and try another quiz when available."}
+function renderResults(result){
+clearInterval(timer);const total=currentQuiz.questions.length,score=result.score;setHeader(currentQuiz.course,"Quiz results",currentQuiz.topic+(result.autoSubmitted?" \u00b7 Automatically submitted when time ended":""),"Completed",false);
+let html=`<div class="result"><div class="score-row"><div class="score-circle">${score}/${total}</div><div class="score-copy"><h2>${score===total?"Excellent work!":"Quiz submitted"}</h2><p>You scored ${score} out of ${total} (${Math.round(score/total*100)}%).</p></div></div><div class="comment">${scoreComment(score,total)}</div></div><h2 class="review-title">Corrections and explanations</h2>`;
+currentQuiz.questions.forEach((q,i)=>{const chosen=result.answers[i],correct=chosen===q.answer;html+=`<article class="review-item"><h3>Question ${i+1}. ${q.q}</h3><p class="answer-line ${correct?'correct':'wrong'}">Your answer: ${chosen===null?"Not answered":String.fromCharCode(65+chosen)+". "+q.options[chosen]} ${correct?"\u2713":"\u2717"}</p><p class="answer-line correct">Correct answer: ${String.fromCharCode(65+q.answer)}. ${q.options[q.answer]}</p><details class="explanation"><summary>Explanation</summary><p>${q.explanation||""}</p></details></article>`});
+html+='<div class="result-actions"><button class="btn primary" id="backToCourse">Back to quizzes</button><button class="btn" id="backToCourses">Choose another course</button></div>';$("resultsView").innerHTML=html;show("resultsView");
+$("backToCourse").addEventListener("click",()=>openCourse(currentCourse.code));$("backToCourses").addEventListener("click",goCourses);
+}
+function goCourses(){clearInterval(timer);setHeader("Knowledge check","Select a course","Choose a course to see the quizzes available for it.","Step 1 of 3",false);show("coursesView")}
+$("backBtn").addEventListener("click",()=>{if(!$("takingView").hidden){if(confirm("Leave this quiz? Your progress will be saved so you can resume later.")){clearInterval(timer);saveProgress();openCourse(currentCourse.code)}}else goCourses()});
+
+(async()=>{
+  await requireAuth();
+  const loaded=await loadCourses();
+  courses=loaded.map(c=>({code:c.code,name:c.name}));
+  const mats=await loadPublishedMaterials();
+  quizzes=mats.filter(m=>m.type==="Quiz").map(m=>({
+    id:m.id,
+    course:m.courseCode||m.courseId||"",
+    topic:m.topic||m.title||"Quiz",
+    duration:Number(m.duration)||5,
+    questions:Array.isArray(m.questions)?m.questions.filter(q=>q&&q.q&&Array.isArray(q.options)).map(q=>({q:q.q,options:q.options,answer:Number(q.answer)||0,explanation:q.explanation||""})):[]
+  }));
+  $("year").textContent=new Date().getFullYear();
+  renderCourses();show("coursesView");
+})();
+</script></body></html>

@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071d49"><meta name="robots" content="noindex,nofollow">
+<title>Admin Console | NEXUS Tutorials</title>
+<link rel="icon" href="logo.png">
+<style>
+:root{--navy:#071d49;--navy2:#04132f;--gold:#e8b83f;--ink:#17233d;--muted:#74809a;--bg:#f4f6fb;--line:#e7ebf3;--green:#16845b;--red:#c74747;--blue:#3268c8;--shadow:0 12px 32px rgba(13,35,78,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
+.app{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:248px;background:linear-gradient(180deg,var(--navy),var(--navy2));color:#fff;padding:22px 14px;display:flex;flex-direction:column;z-index:30;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 8px 22px;border-bottom:1px solid #ffffff20}.brand img{width:42px;height:42px;object-fit:contain}.brand strong{display:block;font-size:15px;letter-spacing:.6px}.brand small{display:block;color:var(--gold);font-size:10px;letter-spacing:1.5px;margin-top:4px}
+.nav-label{font-size:10px;letter-spacing:1.4px;color:#8fa2c6;margin:20px 10px 9px}.nav{display:grid;gap:4px}.nav button{border:0;background:transparent;color:#cbd5e8;text-align:left;padding:11px 12px;border-radius:9px;display:flex;gap:11px;align-items:center;font-size:13px;transition:.18s}.nav button:hover,.nav button.active{background:#ffffff17;color:#fff}.nav button.active{box-shadow:inset 3px 0 var(--gold)}.nav .ico{width:18px;text-align:center;color:var(--gold);font-size:14px}.sidebar-bottom{margin-top:auto;padding:16px 8px 0;border-top:1px solid #ffffff20;color:#aebbd3;font-size:11px;line-height:1.6}
+.mobile-overlay{display:none}.main{margin-left:248px;min-height:100vh}
+.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:20}.crumb{font-size:13px;color:var(--muted)}.crumb b{color:var(--ink)}.top-right{display:flex;align-items:center;gap:14px}.icon-btn{border:1px solid var(--line);background:#fff;width:36px;height:36px;border-radius:10px;color:#53617a}.avatar{width:36px;height:36px;border-radius:50%;background:#eaf0fc;color:var(--navy);display:grid;place-items:center;font-weight:700}.user-mini{font-size:12px;line-height:1.4}.user-mini small{display:block;color:var(--muted)}.menu-toggle{display:none}
+.content{padding:28px 30px 48px;max-width:1500px;margin:auto}.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:22px}.eyebrow{color:#a47a13;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}.page-head h1{font-size:24px;margin:6px 0 6px;color:var(--navy)}.page-head p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}.stat,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.stat{padding:16px 18px}.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}.stat-icon{width:34px;height:34px;border-radius:9px;background:#eef3fc;color:var(--navy);display:grid;place-items:center;font-size:15px}.stat-value{font-size:26px;font-weight:700;color:var(--navy);margin:11px 0 3px}.stat-note{font-size:11px;color:var(--muted)}
+.dash-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}.panel{padding:18px;margin-bottom:16px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.panel-head h3{font-size:15px;margin:0;color:var(--navy)}.muted{color:var(--muted);font-size:12px}.link-btn{border:0;background:none;color:#2459a8;font-size:12px;font-weight:700;padding:4px;cursor:pointer}
+.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.search{border:1px solid #dfe5ef;border-radius:9px;padding:10px 12px;font-size:12px;background:#fff;outline:none;min-width:180px}.search:focus{border-color:#6c8fca;box-shadow:0 0 0 3px #3268c815}
+.btn{border:0;border-radius:9px;padding:10px 14px;font-size:12px;font-weight:700;background:var(--navy);color:#fff}.btn:hover{background:#123b78}.btn.gold{background:var(--gold);color:#17233d}.btn.light{background:#eef2f8;color:var(--navy)}.btn.danger{background:#fff0f0;color:var(--red)}.btn.green{background:var(--green);color:#fff}.btn:disabled{opacity:.55;cursor:not-allowed}
+.pill{display:inline-flex;padding:4px 9px;border-radius:30px;background:#edf3ff;color:#315c9f;font-size:10px;font-weight:700}.pill.gold{background:#fff6dc;color:#946c0c}.pill.green{background:#e7f7ef;color:#13734e}.pill.gray{background:#f0f2f6;color:#68748a}.pill.red{background:#fdecec;color:#a33}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:11px;background:#fff}table{border-collapse:collapse;width:100%;min-width:640px}th,td{text-align:left;padding:12px 13px;border-bottom:1px solid var(--line);font-size:12px}th{background:#f8f9fc;color:#6b7890;font-size:10px;text-transform:uppercase;letter-spacing:.6px}td{color:#35425a}tr:last-child td{border-bottom:0}
+.row-card{border:1px solid var(--line);border-radius:11px;padding:13px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.row-card strong{font-size:13px;display:block}.row-card small{font-size:11px;color:var(--muted);display:block;margin-top:4px}.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.empty{border:1px dashed #d6deeb;border-radius:11px;padding:22px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6}.empty b{display:block;color:var(--navy);font-size:13px;margin-bottom:5px}
+.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:11px;font-weight:700;color:#46536c}.field input,.field select,.field textarea{width:100%;border:1px solid #dfe5ef;border-radius:9px;padding:10px 12px;font-size:12px;color:var(--ink);background:#fff;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:#6c8fca;box-shadow:0 0 0 3px #3268c815}.field textarea{min-height:80px;resize:vertical}.help{font-size:10px;color:var(--muted)}
+.modal-backdrop{position:fixed;inset:0;background:#07152e80;z-index:60;display:none;align-items:center;justify-content:center;padding:18px}.modal-backdrop.show{display:flex}.modal{width:min(680px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:15px;padding:22px;box-shadow:0 25px 80px #00102c55}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modal-head h3{margin:0;color:var(--navy);font-size:17px}.close{border:0;background:#f1f3f7;border-radius:8px;width:32px;height:32px;font-size:18px;cursor:pointer}
+.notice{padding:11px 13px;border-radius:9px;background:#edf4ff;color:#28538e;font-size:11px;line-height:1.5;margin-bottom:13px}.notice.error{background:#fff0f0;color:#a33}.notice.success{background:#eaf8f0;color:#176d4b}
+.hidden{display:none!important}.section{display:none}.section.active{display:block}.stack{display:grid;gap:10px}.question-editor{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:9px}.question-editor h4{margin:0;color:var(--navy);font-size:12px}.option-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}.dash-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.sidebar{transform:translateX(-100%);transition:.22s;width:268px}.sidebar.open{transform:translateX(0)}.mobile-overlay.show{display:block;position:fixed;inset:0;background:#06132c66;z-index:25}.main{margin-left:0}.topbar{height:62px;padding:0 15px}.menu-toggle{display:grid}.content{padding:20px 14px 38px}.page-head{display:block}.stats{gap:9px}.user-mini{display:none}.field-grid{grid-template-columns:1fr}.option-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><img src="logo.png" alt="NEXUS Tutorials" onerror="this.style.display='none'"><div><strong>NEXUS TUTORIALS</strong><small>ADMIN CONSOLE</small></div></div>
+  <div class="nav-label">MANAGEMENT</div>
+  <nav class="nav" id="sideNav">
+    <button class="active" data-section="overview"><span class="ico">▦</span>Overview</button>
+    <button data-section="applications"><span class="ico">▤</span>Tutor Applications</button>
+    <button data-section="users"><span class="ico">♙</span>Users</button>
+    <button data-section="courses"><span class="ico">∑</span>Courses</button>
+    <button data-section="content"><span class="ico">▶</span>Learning Content</button>
+    <button data-section="assignments"><span class="ico">☷</span>Assignments</button>
+    <button data-section="announcements"><span class="ico">◉</span>Announcements</button>
+    <button data-section="sessions"><span class="ico">⏱</span>Sessions</button>
+    <button data-section="reports"><span class="ico">▥</span>Reports</button>
+    <button data-section="signupoptions"><span class="ico">⚙</span>Signup Options</button>
+    <button data-section="audit"><span class="ico">❖</span>Audit Logs</button>
+    <div class="nav-label">ACCOUNT</div>
+    <button data-section="profile"><span class="ico">♙</span>Profile</button>
+    <button id="logoutBtn"><span class="ico">⇥</span>Logout</button>
+  </nav>
+  <div class="sidebar-bottom">NEXUS Tutorials<br><span style="color:#e8b83f">Management Console</span></div>
+</aside>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<main class="main">
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:12px"><button class="icon-btn menu-toggle" id="menuToggle" aria-label="Open menu">☰</button><div class="crumb">Admin console&nbsp; / &nbsp;<b id="crumbTitle">Overview</b></div></div>
+  <div class="top-right"><button class="icon-btn" id="refreshBtn" title="Refresh">↻</button><div class="avatar" id="avatar">A</div><div class="user-mini"><b id="topName">Admin</b><small id="topEmail">Loading…</small></div></div>
+</header>
+<div class="content">
+
+<section class="section active" id="section-overview">
+  <div class="page-head"><div><div class="eyebrow">NEXUS MANAGEMENT</div><h1>Overview</h1><p>A live snapshot of the platform: tutors, students, content and activity.</p></div><button class="btn light" id="printOverview">Print</button></div>
+  <div class="stats">
+    <div class="stat"><div class="stat-top">Students <span class="stat-icon">♙</span></div><div class="stat-value" id="statStudents">0</div><div class="stat-note">registered learners</div></div>
+    <div class="stat"><div class="stat-top">Tutors <span class="stat-icon">▤</span></div><div class="stat-value" id="statTutors">0</div><div class="stat-note">approved</div></div>
+    <div class="stat"><div class="stat-top">Applications <span class="stat-icon">✎</span></div><div class="stat-value" id="statPending">0</div><div class="stat-note">awaiting review</div></div>
+    <div class="stat"><div class="stat-top">Courses <span class="stat-icon">∑</span></div><div class="stat-value" id="statCourses">0</div><div class="stat-note">in catalogue</div></div>
+    <div class="stat"><div class="stat-top">Published <span class="stat-icon">▶</span></div><div class="stat-value" id="statPublished">0</div><div class="stat-note">live resources</div></div>
+    <div class="stat"><div class="stat-top">Drafts <span class="stat-icon">▧</span></div><div class="stat-value" id="statDrafts">0</div><div class="stat-note">not yet visible</div></div>
+    <div class="stat"><div class="stat-top">Assignments <span class="stat-icon">☷</span></div><div class="stat-value" id="statAssignments">0</div><div class="stat-note">created</div></div>
+    <div class="stat"><div class="stat-top">Announcements <span class="stat-icon">◉</span></div><div class="stat-value" id="statAnnouncements">0</div><div class="stat-note">sent</div></div>
+  </div>
+  <div class="dash-grid">
+    <div class="panel"><div class="panel-head"><h3>Latest tutor applications</h3><button class="link-btn" data-go="applications">Review all →</button></div><div id="recentApplications" class="stack"><div class="empty">Loading applications…</div></div></div>
+    <div class="panel"><div class="panel-head"><h3>Latest published content</h3><button class="link-btn" data-go="content">Manage →</button></div><div id="recentContent" class="stack"><div class="empty">Loading content…</div></div></div>
+  </div>
+</section>
+
+<section class="section" id="section-applications">
+  <div class="page-head"><div><div class="eyebrow">TUTOR RECRUITMENT</div><h1>Tutor Applications</h1><p>Review applications, view supporting documents, then approve or reject.</p></div></div>
+  <div class="panel"><div class="panel-head"><h3>All applications</h3><select id="appFilter" class="search" style="min-width:160px"><option value="">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div>
+  <div id="applicationsList" class="stack"><div class="empty">Loading applications…</div></div></div>
+</section>
+
+<section class="section" id="section-users">
+  <div class="page-head"><div><div class="eyebrow">PEOPLE</div><h1>Users</h1><p>Everyone with a NEXUS account. Promote tutors, appoint admins, or revert to student.</p></div></div>
+  <div class="panel"><div class="panel-head"><h3>Registered users</h3><div class="toolbar"><input class="search" id="userSearch" placeholder="Search name or email…"><select id="userRoleFilter" class="search"><option value="">All roles</option><option value="student">Students</option><option value="tutor">Tutors</option><option value="admin">Admins</option></select></div></div>
+  <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead><tbody id="usersTable"><tr><td colspan="5">Loading users…</td></tr></tbody></table></div></div>
+</section>
+
+<section class="section" id="section-courses">
+  <div class="page-head"><div><div class="eyebrow">CATALOGUE</div><h1>Courses</h1><p>The courses tutors upload to and students browse. These appear on every student page.</p></div><button class="btn gold" id="newCourseBtn">＋ Add course</button></div>
+  <div class="panel"><div id="coursesList" class="stack"><div class="empty">Loading courses…</div></div></div>
+</section>
+
+<section class="section" id="section-content">
+  <div class="page-head"><div><div class="eyebrow">CONTENT MODERATION</div><h1>Learning Content</h1><p>Every resource uploaded by tutors and admins. Publish, unpublish, edit or remove.</p></div><button class="btn gold" id="newResourceBtn">＋ Add resource</button></div>
+  <div class="panel"><div class="panel-head"><h3>All learning materials</h3><div class="toolbar"><select id="matTypeFilter" class="search"><option value="">All types</option><option>Videos</option><option>Documents</option><option>Past Papers</option><option>Quiz</option></select><select id="matStatusFilter" class="search"><option value="">All statuses</option><option>published</option><option>draft</option></select><input class="search" id="matSearch" placeholder="Search title…"></div></div>
+  <div class="table-wrap"><table><thead><tr><th>Title</th><th>Type</th><th>Course</th><th>Author</th><th>Status</th><th>Actions</th></tr></thead><tbody id="materialsTable"><tr><td colspan="6">Loading materials…</td></tr></tbody></table></div></div>
+</section>
+
+<section class="section" id="section-assignments">
+  <div class="page-head"><div><div class="eyebrow">ASSESSMENT</div><h1>Assignments</h1><p>All assignments created by tutors. Publish, unpublish or delete.</p></div></div>
+  <div class="panel"><div id="assignmentsList" class="stack"><div class="empty">Loading assignments…</div></div></div>
+</section>
+
+<section class="section" id="section-announcements">
+  <div class="page-head"><div><div class="eyebrow">COMMUNICATION</div><h1>Announcements</h1><p>Notices shown to tutors on their workspace.</p></div><button class="btn gold" id="newAnnouncementBtn">＋ New announcement</button></div>
+  <div class="panel"><div id="announcementsList" class="stack"><div class="empty">Loading announcements…</div></div></div>
+</section>
+
+<section class="section" id="section-sessions">
+  <div class="page-head"><div><div class="eyebrow">SCHEDULING</div><h1>Tutorial Sessions</h1><p>Online sessions visible to tutors on their timetable.</p></div><button class="btn gold" id="newSessionBtn">＋ Schedule session</button></div>
+  <div class="panel"><div id="sessionsList" class="stack"><div class="empty">Loading sessions…</div></div></div>
+</section>
+
+<section class="section" id="section-reports">
+  <div class="page-head"><div><div class="eyebrow">PERFORMANCE</div><h1>Reports</h1><p>Platform-wide activity summary.</p></div><button class="btn light" id="printReport">Print</button></div>
+  <div class="stats"><div class="stat"><div class="stat-top">Total users</div><div class="stat-value" id="repUsers">0</div></div><div class="stat"><div class="stat-top">Total resources</div><div class="stat-value" id="repResources">0</div></div><div class="stat"><div class="stat-top">Published</div><div class="stat-value" id="repPublished">0</div></div><div class="stat"><div class="stat-top">Pending applications</div><div class="stat-value" id="repPending">0</div></div></div>
+  <div class="panel"><h3 style="font-size:14px;color:var(--navy)">Summary</h3><p class="muted" id="reportSummary">Loading summary…</p></div>
+</section>
+
+<section class="section" id="section-signupoptions">
+  <div class="page-head"><div><div class="eyebrow">ENROLMENT</div><h1>Signup Options</h1><p>The dropdown choices students pick from when creating an account: institution, academic level and programme. Enter one option per line.</p></div></div>
+  <div class="panel"><form id="signupOptionsForm" class="field-grid">
+    <div class="field full"><label>Institutions / Universities (one per line)</label><textarea id="optInstitutions" rows="4" placeholder="Copperbelt University&#10;Kitwe School of Nursing"></textarea></div>
+    <div class="field full"><label>Academic levels / years of study (one per line)</label><textarea id="optAcademicLevels" rows="4" placeholder="Year 1&#10;Year 2&#10;Year 3&#10;Foundation&#10;Postgraduate"></textarea></div>
+    <div class="field full"><label>Programmes (one per line)</label><textarea id="optProgrammes" rows="4" placeholder="BSc Physics&#10;Diploma in Nursing"></textarea></div>
+    <div class="field full"><button class="btn" type="submit">Save options</button><div id="signupOptionsStatus"></div></div>
+  </form></div>
+</section>
+
+<section class="section" id="section-audit">
+  <div class="page-head"><div><div class="eyebrow">SECURITY</div><h1>Audit Logs</h1><p>A record of administrative actions on the platform.</p></div><button class="btn light" id="refreshAudit">Refresh</button></div>
+  <div class="panel"><div class="table-wrap"><table><thead><tr><th>When</th><th>Action</th><th>Admin</th><th>Target</th><th>Detail</th></tr></thead><tbody id="auditTable"><tr><td colspan="5">Loading audit logs…</td></tr></tbody></table></div></div>
+</section>
+
+<section class="section" id="section-profile">
+  <div class="page-head"><div><div class="eyebrow">ACCOUNT</div><h1>My profile</h1><p>Update your administrator profile.</p></div></div>
+  <div class="panel"><form id="profileForm" class="field-grid"><div class="field"><label>Full name</label><input id="profileName" required></div><div class="field"><label>Email</label><input id="profileEmail" type="email" disabled></div><div class="field full"><label>Biography</label><textarea id="profileBio"></textarea></div><div class="field full"><button class="btn" type="submit">Save profile</button></div></form><div id="profileStatus"></div></div>
+</section>
+
+</div>
+</main>
+</div>
+
+<!-- Course modal -->
+<div class="modal-backdrop" id="courseModal"><div class="modal"><div class="modal-head"><h3 id="courseModalTitle">Add course</h3><button class="close" data-close="courseModal">×</button></div>
+<form id="courseForm" class="field-grid"><input type="hidden" id="courseId"><div class="field"><label>Course code</label><input id="courseCode" required placeholder="e.g. MPH220"></div><div class="field"><label>Icon (emoji/symbol)</label><input id="courseIcon" placeholder="e.g. ⚛"></div><div class="field full"><label>Course name</label><input id="courseNameInput" required placeholder="e.g. Classical Mechanics"></div><div class="field full"><label>Description (optional)</label><textarea id="courseDesc" placeholder="Short description"></textarea></div><div class="field full"><button class="btn" type="submit">Save course</button><div id="courseStatus"></div></div></form></div></div>
+
+<!-- Announcement modal -->
+<div class="modal-backdrop" id="announcementModal"><div class="modal"><div class="modal-head"><h3>New announcement</h3><button class="close" data-close="announcementModal">×</button></div>
+<form id="announcementForm" class="field-grid"><div class="field full"><label>Title</label><input id="annTitle" required placeholder="Announcement title"></div><div class="field full"><label>Message</label><textarea id="annMessage" required placeholder="Write the notice for tutors…"></textarea></div><div class="field full"><button class="btn" type="submit">Send announcement</button><div id="annStatus"></div></div></form></div></div>
+
+<!-- Session modal -->
+<div class="modal-backdrop" id="sessionModal"><div class="modal"><div class="modal-head"><h3>Schedule session</h3><button class="close" data-close="sessionModal">×</button></div>
+<form id="sessionForm" class="field-grid"><div class="field full"><label>Title</label><input id="sessionTitle" required placeholder="e.g. Optics revision class"></div><div class="field"><label>Course</label><select id="sessionCourse" required></select></div><div class="field"><label>Start date &amp; time</label><input id="sessionStart" type="datetime-local" required></div><div class="field full"><label>Meeting link (optional)</label><input id="sessionUrl" type="url" placeholder="Zoom / Meet / Teams link"></div><div class="field full"><button class="btn" type="submit">Schedule</button><div id="sessionStatus"></div></div></form></div></div>
+
+<!-- Resource modal (admin uploads / edits any material) -->
+<div class="modal-backdrop" id="resourceModal"><div class="modal"><div class="modal-head"><h3 id="resourceModalTitle">Add resource</h3><button class="close" data-close="resourceModal">×</button></div>
+<form id="resourceForm" class="field-grid"><input type="hidden" id="resourceId"><div class="field"><label>Type</label><select id="resourceType" required><option>Videos</option><option>Documents</option><option>Past Papers</option><option>Quiz</option></select></div><div class="field"><label>Course</label><select id="resourceCourse" required></select></div><div class="field full"><div id="resourceDynamicFields"></div></div><div class="field full"><div class="notice">Admin resources are published immediately and visible to students.</div></div><div class="field full"><button class="btn" type="submit" id="saveResourceBtn">Save &amp; publish</button><div id="resourceStatus"></div></div></form></div></div>
+
+<!-- Application viewer -->
+<div class="modal-backdrop" id="applicationModal"><div class="modal" style="width:min(720px,100%)"><div class="modal-head"><h3>Tutor application</h3><button class="close" data-close="applicationModal">×</button></div><div id="applicationDetails"></div></div></div>
+
+<div id="globalMessage" style="position:fixed;bottom:18px;right:18px;z-index:90;max-width:360px"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {
+  getFirestore, collection, getDocs, getDoc, doc, setDoc, addDoc, updateDoc, deleteDoc,
+  query, where, orderBy, limit, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCQ07NiBnLXoknEX6uOwv3vRmMO0LptxeM",
+  authDomain: "nexus-tutorials.firebaseapp.com",
+  projectId: "nexus-tutorials",
+  storageBucket: "nexus-tutorials.firebasestorage.app",
+  messagingSenderId: "797291123478",
+  appId: "1:797291123478:web:d922190431d58782dbb637",
+  measurementId: "G-BDGR13DP16"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const storage = getStorage(app);
+
+// First-admin bootstrap: either set your email here, or (simpler) open the
+// Firebase Console -> Firestore -> users/{yourUid} and set role = "admin".
+const ADMIN_EMAIL = "";
+
+const escapeHtml = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtDate = (v) => { try { const d = v?.toDate ? v.toDate() : new Date(v); return isNaN(d) ? "—" : d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); } catch { return "—"; } };
+const fmtDateTime = (v) => { try { const d = v?.toDate ? v.toDate() : new Date(v); return isNaN(d) ? "—" : d.toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch { return "—"; } };
+const initials = (name) => { const p = String(name || "").trim().split(/\s+/).filter(Boolean); return ((p[0]?.[0] || "") + (p[1]?.[0] || "")).toUpperCase(); };
+
+async function getUserProfile(uid) { try { const s = await getDoc(doc(db, "users", uid)); return s.exists() ? s.data() : {}; } catch { return {}; } }
+async function doLogout() { if (!confirm("Are you sure you want to log out?")) return; try { await signOut(auth); } catch {} window.location.href = "login.html"; }
+
+// Resolves { user, profile } only when the signed-in user has the required role.
+// Otherwise renders a friendly access-required screen and resolves null.
+function requireRole(role) {
+  return new Promise((resolve) => {
+    const unsub = onAuthStateChanged(auth, (u) => { if (u) { resolve(u); unsub(); } else { resolve(null); unsub(); } });
+  }).then(async (user) => {
+    if (!user) { window.location.href = "login.html"; return null; }
+    const profile = await getUserProfile(user.uid);
+    const isAdminEmail = user.email && ADMIN_EMAIL && user.email.toLowerCase() === String(ADMIN_EMAIL).toLowerCase();
+    if (profile.role === role || (role === "admin" && isAdminEmail)) return { user, profile };
+    document.body.innerHTML = accessDeniedScreen(role, user);
+    return null;
+  });
+}
+function accessDeniedScreen(role, user) {
+  return `<div style="min-height:100vh;display:grid;place-items:center;background:#f4f6fb;font-family:Arial"><div style="max-width:540px;margin:auto;padding:36px;text-align:center;background:#fff;border:1px solid #e2e8f3;border-radius:14px;box-shadow:0 12px 32px rgba(7,29,73,.07)"><h2 style="color:#071d49;margin:0 0 10px">Administrator access required</h2><p style="color:#66738c;font-size:14px;line-height:1.6">You are signed in as <b>${escapeHtml(user.email || "a guest")}</b>, but this area is restricted to <b>${role}s</b>.</p><p style="color:#66738c;font-size:13px;line-height:1.6;margin-top:10px">To become an administrator, open the Firebase Console → Firestore → <code>users/${user.uid}</code> and set <code>role = "admin"</code>, then reload this page.</p><div style="margin-top:18px;display:flex;gap:10px;justify-content:center"><a href="dashboard.html" style="padding:11px 18px;background:#071d49;color:#fff;border-radius:8px;text-decoration:none;font-size:13px">Back to dashboard</a><a href="login.html" style="padding:11px 18px;background:#eef2f8;color:#071d49;border-radius:8px;text-decoration:none;font-size:13px">Switch account</a></div></div></div>`;
+}
+
+// Audit log: record an admin action. Best-effort — never blocks the action.
+async function logAudit(action, detail = {}) {
+  try {
+    if (!auth.currentUser) return;
+    await addDoc(collection(db, "auditLogs"), {
+      action,
+      actorUid: auth.currentUser.uid,
+      actorEmail: auth.currentUser.email || "",
+      targetUid: detail.targetUid || "",
+      targetLabel: detail.targetLabel || "",
+      note: detail.note || "",
+      createdAt: serverTimestamp()
+    });
+  } catch (e) { console.warn("audit log failed", e); }
+}
+
+// Signup dropdown options live in one document: config/signupOptions.
+async function loadSignupOptionsDoc() {
+  try { const s = await getDoc(doc(db, "config", "signupOptions")); return s.exists() ? s.data() : { institutions: [], academicLevels: [], programmes: [] }; }
+  catch (e) { console.warn(e); return { institutions: [], academicLevels: [], programmes: [] }; }
+}
+async function saveSignupOptionsDoc(data) {
+  await setDoc(doc(db, "config", "signupOptions"), { ...data, updatedAt: serverTimestamp() }, { merge: true });
+}
+
+const $=id=>document.getElementById(id);
+const safe=escapeHtml;
+const state={user:null,profile:{},applications:[],users:[],courses:[],materials:[],assignments:[],announcements:[],sessions:[]};
+
+function toast(msg,type="success"){const el=$("globalMessage");el.innerHTML=`<div class="notice ${type==='error'?'error':'success'}" style="box-shadow:var(--shadow)">${safe(msg)}</div>`;setTimeout(()=>el.innerHTML="",4200);}
+function show(id,msg,type="success"){const el=$(id);if(el)el.innerHTML=`<div class="notice ${type}">${safe(msg)}</div>`;}
+function openModal(id){$(id).classList.add("show");}
+function setSection(name){document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));$("section-"+name)?.classList.add("active");document.querySelectorAll("#sideNav button[data-section]").forEach(b=>b.classList.toggle("active",b.dataset.section===name));const label=name.charAt(0).toUpperCase()+name.slice(1);$("crumbTitle").textContent=label;$("sidebar").classList.remove("open");$("mobileOverlay").classList.remove("show");if(name==="applications")renderApplications();if(name==="users")renderUsers();if(name==="courses")renderCourses();if(name==="content")renderMaterials();if(name==="assignments")renderAssignments();if(name==="announcements")renderAnnouncements();if(name==="sessions")renderSessions();if(name==="reports")renderReports();if(name==="signupoptions")renderSignupOptions();if(name==="audit")renderAuditLogs();}
+document.querySelectorAll("#sideNav button[data-section]").forEach(b=>b.addEventListener("click",()=>setSection(b.dataset.section)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>setSection(b.dataset.go)));
+$("menuToggle").onclick=()=>{const open=$("sidebar").classList.toggle("open");$("mobileOverlay").classList.toggle("show",open);};
+$("mobileOverlay").onclick=()=>{$("sidebar").classList.remove("open");$("mobileOverlay").classList.remove("show");};
+document.addEventListener("click",(e)=>{if($("sidebar").classList.contains("open")&&!$("sidebar").contains(e.target)&&!$("menuToggle").contains(e.target)){$("sidebar").classList.remove("open");$("mobileOverlay").classList.remove("show");}});
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>$(b.dataset.close).classList.remove("show")));
+$("logoutBtn").addEventListener("click",doLogout);
+$("refreshBtn").onclick=()=>loadAll();
+$("printOverview").onclick=()=>window.print();
+$("printReport").onclick=()=>window.print();
+
+function courseName(id){return state.courses.find(c=>c.id===id)?.name||state.courses.find(c=>c.code===id)?.name||id||"Course";}
+function authorLabel(m){return m.authorRole==="admin"?"Admin":(m.tutorId?"Tutor":"—");}
+function fillCourseSelect(id){const el=$(id);if(!el)return;el.innerHTML=state.courses.map(c=>`<option value="${safe(c.id)}">${safe(c.name||c.code||c.id)}</option>`).join("")||'<option value="">No courses — add one first</option>';}
+
+/* ---------- applications ---------- */
+$("appFilter").onchange=renderApplications;
+function renderApplications(){
+  const f=$("appFilter").value;
+  const list=f?state.applications.filter(a=>a.status===f):state.applications;
+  const sorted=[...list].sort((a,b)=>(b.submittedAt?.seconds||0)-(a.submittedAt?.seconds||0));
+  $("applicationsList").innerHTML=sorted.length?sorted.map(a=>`<div class="row-card"><div><strong>${safe(a.fullNrcNames||a.email||"Applicant")}</strong><small>${safe(a.email||"")} · ${safe(a.status||"pending")} · ${fmtDate(a.submittedAt)}<br>${safe((a.coursesTheyCanTutor||"").slice(0,90))}</small></div><div class="row-actions"><button class="btn light" data-view-app="${safe(a.id)}">View</button>${a.status!=="approved"?`<button class="btn green" data-approve-app="${safe(a.id)}">Approve</button>`:""}${a.status!=="rejected"?`<button class="btn danger" data-reject-app="${safe(a.id)}">Reject</button>`:""}</div></div>`).join(""):'<div class="empty"><b>No applications</b>Applications submitted via the Tutor Application form will appear here.</div>';
+  document.querySelectorAll("[data-view-app]").forEach(b=>b.onclick=()=>viewApplication(b.dataset.viewApp));
+  document.querySelectorAll("[data-approve-app]").forEach(b=>b.onclick=()=>approveApplication(b.dataset.approveApp));
+  document.querySelectorAll("[data-reject-app]").forEach(b=>b.onclick=()=>rejectApplication(b.dataset.rejectApp));
+}
+function viewApplication(id){
+  const a=state.applications.find(x=>x.id===id);if(!a)return;
+  const docs=(a.supportingDocuments||[]).map(d=>`<a href="${safe(d.url)}" target="_blank" style="display:inline-block;margin:6px 6px 0 0;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:11px;color:#2459a8">📎 ${safe(d.name||"Document")}</a>`).join("");
+  $("applicationDetails").innerHTML=`<div class="stack">
+    <div class="row-card"><div><strong>${safe(a.fullNrcNames||"—")}</strong><small>${safe(a.email||"")} · ${safe(a.status||"pending")}</small></div><span class="pill ${a.status==='approved'?'green':a.status==='rejected'?'red':'gold'}">${safe(a.status||"pending")}</span></div>
+    <div class="row-card"><div><strong>WhatsApp</strong><small>${safe((a.whatsappCountryCode||"")+(a.whatsappNumber||""))}</small></div></div>
+    <div class="row-card"><div><strong>Institution</strong><small>${safe(a.institutionAttended||"—")}</small></div></div>
+    <div class="row-card"><div><strong>Qualifications</strong><small>${safe(a.academicQualifications||"—")}</small></div></div>
+    <div class="row-card"><div><strong>Courses they can tutor</strong><small>${safe(a.coursesTheyCanTutor||"—")}</small></div></div>
+    <div class="row-card"><div><strong>Teaching experience</strong><small>${safe(a.teachingExperience||"—")}</small></div></div>
+    ${a.biography?`<div class="row-card"><div><strong>Biography</strong><small>${safe(a.biography)}</small></div></div>`:""}
+    <div class="notice">Supporting documents (${(a.supportingDocuments||[]).length})</div><div>${docs||'<span class="muted">No documents uploaded.</span>'}</div>
+    <div class="row-actions" style="margin-top:8px">${a.status!=="approved"?`<button class="btn green" data-approve-app="${safe(a.id)}">Approve tutor</button>`:""}${a.status!=="rejected"?`<button class="btn danger" data-reject-app="${safe(a.id)}">Reject</button>`:""}</div>
+  </div>`;
+  document.querySelectorAll("[data-approve-app]").forEach(b=>b.onclick=()=>approveApplication(b.dataset.approveApp));
+  document.querySelectorAll("[data-reject-app]").forEach(b=>b.onclick=()=>rejectApplication(b.dataset.rejectApp));
+  openModal("applicationModal");
+}
+async function approveApplication(id){
+  const a=state.applications.find(x=>x.id===id);if(!a)return;
+  if(!confirm(`Approve ${a.fullNrcNames||a.email}? This grants tutor access.`))return;
+  try{
+    const uid=a.uid||a.id;
+    await updateDoc(doc(db,"tutorApplications",uid),{status:"approved",reviewedAt:serverTimestamp(),updatedAt:serverTimestamp()});
+    await setDoc(doc(db,"users",uid),{role:"tutor",fullName:a.fullNrcNames||"",email:a.email||"",approvedAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});
+    await logAudit("tutor_approved",{targetUid:uid,targetLabel:a.fullNrcNames||a.email||uid});
+    toast("Tutor approved. They can now sign in to the tutor workspace.");
+    await loadAll();
+  }catch(e){toast(e.message||"Could not approve application.","error");}
+}
+async function rejectApplication(id){
+  const a=state.applications.find(x=>x.id===id);if(!a)return;
+  if(!confirm(`Reject this application?`))return;
+  try{const uid=a.uid||a.id;await updateDoc(doc(db,"tutorApplications",uid),{status:"rejected",reviewedAt:serverTimestamp(),updatedAt:serverTimestamp()});toast("Application rejected.");await logAudit("tutor_rejected",{targetUid:uid,targetLabel:a.fullNrcNames||a.email||uid});await loadAll();}
+  catch(e){toast(e.message||"Could not reject application.","error");}
+}
+
+/* ---------- users ---------- */
+$("userSearch").oninput=renderUsers;$("userRoleFilter").onchange=renderUsers;
+function renderUsers(){
+  const q=($("userSearch").value||"").toLowerCase(),r=$("userRoleFilter").value;
+  const rows=state.users.filter(u=>(!r||(u.role||"student")===r)&&(`${u.fullName||u.name||""} ${u.email||""}`.toLowerCase().includes(q)));
+  $("usersTable").innerHTML=rows.length?rows.map(u=>`<tr><td><b>${safe(u.fullName||u.name||"User")}</b></td><td>${safe(u.email||"—")}</td><td><span class="pill ${(u.role||"student")==="admin"?"gold":(u.role||"student")==="tutor"?"green":"gray"}">${safe(u.role||"student")}</span></td><td>${fmtDate(u.createdAt||u.approvedAt)}</td><td class="row-actions">${(u.role||"student")!=="admin"?`<button class="btn light" data-promote="${safe(u.id)}" data-role="admin">Make admin</button>`:""}${(u.role||"student")!=="tutor"?`<button class="btn light" data-promote="${safe(u.id)}" data-role="tutor">Make tutor</button>`:""}${(u.role||"student")!=="student"?`<button class="btn light" data-promote="${safe(u.id)}" data-role="student">Make student</button>`:""}</td></tr>`).join(""):'<tr><td colspan="5">No users match your filter.</td></tr>';
+  document.querySelectorAll("[data-promote]").forEach(b=>b.onclick=()=>promoteUser(b.dataset.promote,b.dataset.role));
+}
+async function promoteUser(uid,role){
+  if(!confirm(`Set this user's role to ${role}?`))return;
+  try{await setDoc(doc(db,"users",uid),{role,updatedAt:serverTimestamp()},{merge:true});toast(`User is now a ${role}.`);const u=state.users.find(x=>x.id===uid);await logAudit("role_change",{targetUid:uid,targetLabel:`${u?(u.fullName||u.email||uid):uid} → ${role}`,note:`role set to ${role}`});await loadAll();}
+  catch(e){toast(e.message||"Could not update role.","error");}
+}
+
+/* ---------- courses ---------- */
+$("newCourseBtn").onclick=()=>{$("courseForm").reset();$("courseId").value="";$("courseModalTitle").textContent="Add course";$("courseStatus").innerHTML="";openModal("courseModal");};
+$("courseForm").onsubmit=async e=>{e.preventDefault();try{
+  const id=$("courseId").value;
+  const data={code:$("courseCode").value.trim(),name:$("courseNameInput").value.trim(),icon:$("courseIcon").value.trim()||"▤",description:$("courseDesc").value.trim(),updatedAt:serverTimestamp()};
+  if(id){await updateDoc(doc(db,"courses",id),data);}else{data.createdAt=serverTimestamp();await addDoc(collection(db,"courses"),data);}
+  $("courseModal").classList.remove("show");toast("Course saved.");await loadAll();
+}catch(err){show("courseStatus",err.message||"Could not save course.","error");}};
+function renderCourses(){
+  $("coursesList").innerHTML=state.courses.length?state.courses.map(c=>`<div class="row-card"><div><strong>${safe(c.icon||"")} ${safe(c.name||c.code||c.id)}</strong><small>${safe(c.code||"")} · ${safe(c.description||"No description")}</small></div><div class="row-actions"><button class="btn light" data-edit-course="${safe(c.id)}">Edit</button><button class="btn danger" data-del-course="${safe(c.id)}">Delete</button></div></div>`).join(""):'<div class="empty"><b>No courses yet</b>Add the courses tutors can upload to. Until then, student pages fall back to three default courses.</div>';
+  document.querySelectorAll("[data-edit-course]").forEach(b=>b.onclick=async()=>{const c=state.courses.find(x=>x.id===b.dataset.editCourse);$("courseId").value=c.id;$("courseCode").value=c.code||"";$("courseIcon").value=c.icon||"";$("courseNameInput").value=c.name||"";$("courseDesc").value=c.description||"";$("courseModalTitle").textContent="Edit course";$("courseStatus").innerHTML="";openModal("courseModal");});
+  document.querySelectorAll("[data-del-course]").forEach(b=>b.onclick=async()=>{if(!confirm("Delete this course? Existing resources keep their course id."))return;try{await deleteDoc(doc(db,"courses",b.dataset.delCourse));toast("Course deleted.");await loadAll();}catch(e){toast(e.message,"error");}});
+}
+
+/* ---------- content (learning materials) ---------- */
+["matTypeFilter","matStatusFilter"].forEach(id=>$(id).onchange=renderMaterials);
+$("matSearch").oninput=renderMaterials;
+function renderMaterials(){
+  const t=$("matTypeFilter").value,s=$("matStatusFilter").value,q=($("matSearch").value||"").toLowerCase();
+  const rows=state.materials.filter(m=>(!t||m.type===t)&&(!s||(m.status||"draft")===s)&&((m.title||"")+" "+(m.topic||"")).toLowerCase().includes(q));
+  const sorted=[...rows].sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  $("materialsTable").innerHTML=sorted.length?sorted.map(m=>`<tr><td><b>${safe(m.title||m.topic||"Untitled")}</b>${m.topic?`<br><small class="muted">${safe(m.topic)}</small>`:""}</td><td>${safe(m.type||"")}</td><td>${safe(courseName(m.courseId))}</td><td>${safe(authorLabel(m))}</td><td><span class="pill ${m.status==="published"?"green":"gold"}">${safe(m.status||"draft")}</span></td><td class="row-actions"><button class="btn light" data-edit-material="${safe(m.id)}">Edit</button>${m.status==="published"?`<button class="btn light" data-toggle-material="${safe(m.id)}">Unpublish</button>`:`<button class="btn green" data-toggle-material="${safe(m.id)}">Publish</button>`}<button class="btn danger" data-del-material="${safe(m.id)}">Delete</button></td></tr>`).join(""):'<tr><td colspan="6">No materials match your filter.</td></tr>';
+  document.querySelectorAll("[data-edit-material]").forEach(b=>b.onclick=()=>editMaterial(b.dataset.editMaterial));
+  document.querySelectorAll("[data-toggle-material]").forEach(b=>b.onclick=()=>toggleMaterial(b.dataset.toggleMaterial));
+  document.querySelectorAll("[data-del-material]").forEach(b=>b.onclick=()=>deleteMaterial(b.dataset.delMaterial));
+}
+async function toggleMaterial(id){const m=state.materials.find(x=>x.id===id);const next=m.status==="published"?"draft":"published";if(next==="published"&&!confirm("Publish this resource so students can see it?"))return;try{await updateDoc(doc(db,"learningMaterials",id),{status:next,publishedAt:next==="published"?serverTimestamp():null,updatedAt:serverTimestamp()});toast(`Resource ${next==="published"?"published":"unpublished"}.`);await loadAll();}catch(e){toast(e.message,"error");}}
+async function deleteMaterial(id){const m=state.materials.find(x=>x.id===id);if(!confirm(`Delete "${m.title||m.topic}"? This cannot be undone.`))return;try{if(m.filePath){try{await deleteObject(ref(storage,m.filePath));}catch{}}await deleteDoc(doc(db,"learningMaterials",id));toast("Resource deleted.");await loadAll();}catch(e){toast(e.message,"error");}}
+
+$("newResourceBtn").onclick=()=>{$("resourceForm").reset();$("resourceId").value="";$("resourceType").value="Videos";questionCounter=0;fillCourseSelect("resourceCourse");$("resourceModalTitle").textContent="Add resource";$("resourceStatus").innerHTML="";renderResourceFields();openModal("resourceModal");};
+$("resourceType").onchange=renderResourceFields;
+function renderResourceFields(data={}){
+  const type=$("resourceType").value,box=$("resourceDynamicFields");
+  if(type==="Videos"){box.innerHTML=`<div class="field-grid"><div class="field full"><label>Title</label><input id="resourceTitle" required placeholder="Lesson title"></div><div class="field"><label>Topic</label><input id="resourceTopic" required placeholder="e.g. Geometrical Optics"></div><div class="field"><label>Duration</label><input id="resourceDuration" placeholder="e.g. 18:30"></div><div class="field full"><label>Video link</label><input id="resourceVideoUrl" type="url" required placeholder="YouTube or video URL"></div><div class="field full"><label>Thumbnail URL (optional)</label><input id="resourceThumbnail" type="url"></div></div>`;}
+  else if(type==="Documents"){box.innerHTML=`<div class="field-grid"><div class="field full"><label>Title</label><input id="resourceTitle" required placeholder="Document title"></div><div class="field"><label>Category</label><select id="resourceCategory"><option>Reference Books</option><option>Tutorial Sheets</option><option>NEXUS Handouts</option><option>Lecturer Notes</option><option>Others</option></select></div><div class="field"><label>Topic (optional)</label><input id="resourceTopic" placeholder="e.g. Lens formula"></div><div class="field full"><label>Upload document</label><input id="resourceFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.webp"></div><div class="field full"><label>Or document link</label><input id="resourceDocumentUrl" type="url" placeholder="Google Drive or URL"></div><div class="field full"><label>Description (optional)</label><textarea id="resourceDescription"></textarea></div></div>`;}
+  else if(type==="Past Papers"){box.innerHTML=`<div class="field-grid"><div class="field full"><label>Title</label><input id="resourceTitle" required placeholder="Past paper title"></div><div class="field"><label>Exam type</label><select id="resourcePaperType"><option value="test1">Test 1</option><option value="test2">Test 2</option><option value="sessional">Sessional Exams</option><option value="assignment">Assignments</option></select></div><div class="field"><label>Year</label><input id="resourceYear" placeholder="e.g. 2025"></div><div class="field full"><label>Upload paper (PDF)</label><input id="resourceFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp"></div><div class="field full"><label>Or paper link</label><input id="resourceDocumentUrl" type="url" placeholder="Google Drive or direct PDF URL"></div></div>`;}
+  else{box.innerHTML=`<div class="field-grid"><div class="field full"><label>Quiz title</label><input id="resourceTitle" required placeholder="Quiz title"></div><div class="field"><label>Topic</label><input id="resourceTopic" required placeholder="e.g. Thin lenses"></div><div class="field"><label>Duration (minutes)</label><input id="resourceDuration" type="number" min="1" value="20" required></div><div class="field full"><div class="panel-head"><h3>Questions</h3><button class="btn light" type="button" id="addQuestionBtn">＋ Add question</button></div><div id="quizQuestions" class="stack"></div></div></div>`;addQuizQuestion();$("addQuestionBtn").onclick=()=>addQuizQuestion();}
+  if(data.title&&$("resourceTitle"))$("resourceTitle").value=data.title;
+  if(data.topic&&$("resourceTopic"))$("resourceTopic").value=data.topic;
+  if(data.duration&&$("resourceDuration"))$("resourceDuration").value=data.duration;
+  if(data.videoUrl&&$("resourceVideoUrl"))$("resourceVideoUrl").value=data.videoUrl;
+  if(data.thumbnailUrl&&$("resourceThumbnail"))$("resourceThumbnail").value=data.thumbnailUrl;
+  if(data.category&&$("resourceCategory"))$("resourceCategory").value=data.category;
+  if(data.documentUrl&&$("resourceDocumentUrl"))$("resourceDocumentUrl").value=data.documentUrl;
+  if(data.description&&$("resourceDescription"))$("resourceDescription").value=data.description;
+  if(data.paperType&&$("resourcePaperType"))$("resourcePaperType").value=data.paperType;
+  if(data.year&&$("resourceYear"))$("resourceYear").value=data.year;
+  if(data.questions&&type==="Quiz"){$("quizQuestions").innerHTML="";data.questions.forEach(q=>addQuizQuestion(q));}
+}
+let questionCounter=0;
+function addQuizQuestion(q={}){
+  const host=$("quizQuestions");if(!host)return;questionCounter++;
+  const options=q.options||["","","",""];
+  const div=document.createElement("div");div.className="question-editor";
+  div.innerHTML=`<h4>Question ${host.children.length+1}</h4><div class="field full"><label>Question</label><textarea class="quiz-q" required placeholder="Write the question">${safe(q.q||"")}</textarea></div><div class="option-grid">${[0,1,2,3].map(i=>`<div class="field"><label>Option ${String.fromCharCode(65+i)}</label><input class="quiz-option" required value="${safe(options[i]||"")}"></div>`).join("")}</div><div class="field"><label>Correct answer</label><select class="quiz-answer"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></div><div class="field full"><label>Explanation</label><textarea class="quiz-explanation" placeholder="Explain why">${safe(q.explanation||"")}</textarea></div><button class="btn danger rm" type="button">Remove</button>`;
+  div.querySelector(".quiz-answer").value=String(q.answer??0);
+  div.querySelector(".rm").addEventListener("click",()=>{div.remove();[...host.children].forEach((el,i)=>el.querySelector("h4").textContent="Question "+(i+1));});
+  host.appendChild(div);
+}
+function collectQuizQuestions(){return [...document.querySelectorAll("#quizQuestions .question-editor")].map(el=>({q:el.querySelector(".quiz-q").value.trim(),options:[...el.querySelectorAll(".quiz-option")].map(x=>x.value.trim()),answer:Number(el.querySelector(".quiz-answer").value),explanation:el.querySelector(".quiz-explanation").value.trim()}));}
+async function editMaterial(id){const m=state.materials.find(x=>x.id===id);if(!m)return;$("resourceId").value=id;fillCourseSelect("resourceCourse");$("resourceCourse").value=m.courseId||m.courseCode||"";$("resourceType").value=m.type||"Videos";questionCounter=0;renderResourceFields(m);$("resourceModalTitle").textContent="Edit resource";$("resourceStatus").innerHTML="";openModal("resourceModal");}
+$("resourceForm").onsubmit=async e=>{e.preventDefault();const btn=$("saveResourceBtn");btn.disabled=true;btn.textContent="Saving…";
+  try{
+    const id=$("resourceId").value,type=$("resourceType").value,courseId=$("resourceCourse").value;
+    const cobj=state.courses.find(c=>c.id===courseId)||state.courses.find(c=>c.code===courseId)||{};
+    const original=state.materials.find(x=>x.id===id)||{};
+    const payload={courseId,courseCode:cobj.code||courseId,courseName:cobj.name||courseName(courseId),type,title:$("resourceTitle")?.value.trim()||"",topic:$("resourceTopic")?.value.trim()||"",status:"published",updatedAt:serverTimestamp(),publishedAt:serverTimestamp()};
+    if(id){payload.tutorId=original.tutorId||state.user.uid;payload.authorRole=original.authorRole||"admin";payload.createdAt=original.createdAt||serverTimestamp();}
+    else{payload.tutorId=state.user.uid;payload.authorRole="admin";payload.createdAt=serverTimestamp();}
+    if(type==="Videos"){payload.duration=$("resourceDuration")?.value.trim()||"";payload.videoUrl=$("resourceVideoUrl")?.value.trim()||"";payload.thumbnailUrl=$("resourceThumbnail")?.value.trim()||"";if(!payload.videoUrl&&!id)throw new Error("Add a video link.");}
+    if(type==="Documents"){payload.category=$("resourceCategory")?.value||"Others";payload.description=$("resourceDescription")?.value.trim()||"";payload.documentUrl=$("resourceDocumentUrl")?.value.trim()||"";const file=$("resourceFile")?.files[0];if(file){if(file.size>20*1024*1024)throw new Error("File exceeds 20 MB.");const path=`adminResources/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;const fr=ref(storage,path);await uploadBytes(fr,file);payload.fileUrl=await getDownloadURL(fr);payload.filePath=path;payload.fileName=file.name;payload.fileType=file.type;}}
+    if(type==="Past Papers"){payload.paperType=$("resourcePaperType")?.value||"test1";payload.year=$("resourceYear")?.value.trim()||"";payload.documentUrl=$("resourceDocumentUrl")?.value.trim()||"";const file=$("resourceFile")?.files[0];if(file){if(file.size>20*1024*1024)throw new Error("File exceeds 20 MB.");const path=`adminResources/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;const fr=ref(storage,path);await uploadBytes(fr,file);payload.fileUrl=await getDownloadURL(fr);payload.filePath=path;payload.fileName=file.name;payload.fileType=file.type;}if(!file&&!payload.documentUrl&&!id)throw new Error("Upload a paper or provide a link.");}
+    if(type==="Quiz"){payload.duration=Number($("resourceDuration")?.value||20);payload.questions=collectQuizQuestions();if(!payload.questions.length)throw new Error("Add at least one question.");if(payload.questions.some(q=>!q.q||q.options.some(o=>!o)))throw new Error("Complete every question and all four options.");}
+    if(id){await updateDoc(doc(db,"learningMaterials",id),payload);}else{await addDoc(collection(db,"learningMaterials"),payload);}
+    $("resourceModal").classList.remove("show");toast(id?"Resource updated and published.":"Resource published.");await loadAll();
+  }catch(err){show("resourceStatus",err.message||"Could not save resource.","error");}
+  finally{btn.disabled=false;btn.textContent="Save & publish";}
+};
+
+/* ---------- assignments ---------- */
+function renderAssignments(){
+  const sorted=[...state.assignments].sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  $("assignmentsList").innerHTML=sorted.length?sorted.map(a=>`<div class="row-card"><div><strong>${safe(a.title||"Assignment")}</strong><small>${safe(courseName(a.courseId))} · due ${fmtDateTime(a.dueAt)} · ${safe(a.totalMarks||0)} marks</small></div><div class="row-actions"><span class="pill ${a.status==="published"?"green":"gold"}">${safe(a.status||"draft")}</span>${a.status==="published"?`<button class="btn light" data-toggle-assign="${safe(a.id)}">Unpublish</button>`:`<button class="btn green" data-toggle-assign="${safe(a.id)}">Publish</button>`}<button class="btn danger" data-del-assign="${safe(a.id)}">Delete</button></div></div>`).join(""):'<div class="empty"><b>No assignments</b>Tutors create assignments from their workspace; you moderate them here.</div>';
+  document.querySelectorAll("[data-toggle-assign]").forEach(b=>b.onclick=async()=>{const a=state.assignments.find(x=>x.id===b.dataset.toggleAssign);const next=a.status==="published"?"draft":"published";if(next==="published"&&!confirm("Publish this assignment for students?"))return;try{await updateDoc(doc(db,"assignments",a.id),{status:next,publishedAt:next==="published"?serverTimestamp():null,updatedAt:serverTimestamp()});toast(`Assignment ${next}.`);await loadAll();}catch(e){toast(e.message,"error");}});
+  document.querySelectorAll("[data-del-assign]").forEach(b=>b.onclick=async()=>{if(!confirm("Delete this assignment?"))return;try{await deleteDoc(doc(db,"assignments",b.dataset.delAssign));toast("Assignment deleted.");await loadAll();}catch(e){toast(e.message,"error");}});
+}
+
+/* ---------- announcements ---------- */
+$("newAnnouncementBtn").onclick=()=>{$("announcementForm").reset();$("annStatus").innerHTML="";openModal("announcementModal");};
+$("announcementForm").onsubmit=async e=>{e.preventDefault();try{await addDoc(collection(db,"announcements"),{title:$("annTitle").value.trim(),message:$("annMessage").value.trim(),createdAt:serverTimestamp()});$("announcementModal").classList.remove("show");toast("Announcement sent.");await logAudit("announcement_sent",{targetLabel:$("annTitle").value.trim()});await loadAll();}catch(err){show("annStatus",err.message||"Could not send.","error");}};
+function renderAnnouncements(){
+  const sorted=[...state.announcements].sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  $("announcementsList").innerHTML=sorted.length?sorted.map(a=>`<div class="row-card"><div><strong>${safe(a.title||"Announcement")}</strong><small>${safe(a.message||a.body||"")}<br>${fmtDateTime(a.createdAt)}</small></div><div class="row-actions"><button class="btn danger" data-del-ann="${safe(a.id)}">Delete</button></div></div>`).join(""):'<div class="empty"><b>No announcements</b>Create one to notify tutors.</div>';
+  document.querySelectorAll("[data-del-ann]").forEach(b=>b.onclick=async()=>{if(!confirm("Delete this announcement?"))return;try{await deleteDoc(doc(db,"announcements",b.dataset.delAnn));toast("Announcement deleted.");await loadAll();}catch(e){toast(e.message,"error");}});
+}
+
+/* ---------- sessions ---------- */
+$("newSessionBtn").onclick=()=>{$("sessionForm").reset();fillCourseSelect("sessionCourse");$("sessionStatus").innerHTML="";openModal("sessionModal");};
+$("sessionForm").onsubmit=async e=>{e.preventDefault();try{const cobj=state.courses.find(c=>c.id===$("sessionCourse").value)||{};await addDoc(collection(db,"tutorialSessions"),{title:$("sessionTitle").value.trim(),courseId:$("sessionCourse").value,courseName:cobj.name||"",startAt:new Date($("sessionStart").value),meetingUrl:$("sessionUrl").value.trim(),createdAt:serverTimestamp()});$("sessionModal").classList.remove("show");toast("Session scheduled.");await loadAll();}catch(err){show("sessionStatus",err.message||"Could not schedule.","error");}};
+function renderSessions(){
+  const sorted=[...state.sessions].sort((a,b)=>new Date(a.startAt?.toDate?.()||a.startAt||0)-new Date(b.startAt?.toDate?.()||b.startAt||0));
+  $("sessionsList").innerHTML=sorted.length?sorted.map(s=>`<div class="row-card"><div><strong>${safe(s.title||courseName(s.courseId))}</strong><small>${safe(courseName(s.courseId))} · ${fmtDateTime(s.startAt)} ${s.meetingUrl?`· <a href="${safe(s.meetingUrl)}" target="_blank" style="color:#2459a8">Join</a>`:""}</small></div><div class="row-actions"><button class="btn danger" data-del-session="${safe(s.id)}">Delete</button></div></div>`).join(""):'<div class="empty"><b>No sessions</b>Schedule an online tutorial for tutors.</div>';
+  document.querySelectorAll("[data-del-session]").forEach(b=>b.onclick=async()=>{if(!confirm("Delete this session?"))return;try{await deleteDoc(doc(db,"tutorialSessions",b.dataset.delSession));toast("Session deleted.");await loadAll();}catch(e){toast(e.message,"error");}});
+}
+
+/* ---------- overview + reports ---------- */
+function renderOverview(){
+  $("statStudents").textContent=state.users.filter(u=>(u.role||"student")==="student").length;
+  $("statTutors").textContent=state.users.filter(u=>u.role==="tutor").length;
+  $("statPending").textContent=state.applications.filter(a=>(a.status||"pending")==="pending").length;
+  $("statCourses").textContent=state.courses.length;
+  $("statPublished").textContent=state.materials.filter(m=>m.status==="published").length;
+  $("statDrafts").textContent=state.materials.filter(m=>m.status!=="published").length;
+  $("statAssignments").textContent=state.assignments.length;
+  $("statAnnouncements").textContent=state.announcements.length;
+  const apps=[...state.applications].filter(a=>(a.status||"pending")==="pending").sort((a,b)=>(b.submittedAt?.seconds||0)-(a.submittedAt?.seconds||0)).slice(0,5);
+  $("recentApplications").innerHTML=apps.length?apps.map(a=>`<div class="row-card"><div><strong>${safe(a.fullNrcNames||a.email||"Applicant")}</strong><small>${safe(a.email||"")} · ${fmtDate(a.submittedAt)}</small></div><button class="btn light" data-view-app="${safe(a.id)}">Review</button></div>`).join(""):'<div class="empty">No pending applications.</div>';
+  document.querySelectorAll("[data-view-app]").forEach(b=>b.onclick=()=>viewApplication(b.dataset.viewApp));
+  const recent=[...state.materials].filter(m=>m.status==="published").sort((a,b)=>(b.publishedAt?.seconds||b.createdAt?.seconds||0)-(a.publishedAt?.seconds||a.createdAt?.seconds||0)).slice(0,5);
+  $("recentContent").innerHTML=recent.length?recent.map(m=>`<div class="row-card"><div><strong>${safe(m.title||m.topic||"Untitled")}</strong><small>${safe(m.type||"")} · ${safe(courseName(m.courseId))} · ${fmtDate(m.publishedAt||m.createdAt)}</small></div></div>`).join(""):'<div class="empty">No published content yet.</div>';
+}
+function renderReports(){
+  $("repUsers").textContent=state.users.length;
+  $("repResources").textContent=state.materials.length;
+  $("repPublished").textContent=state.materials.filter(m=>m.status==="published").length;
+  $("repPending").textContent=state.applications.filter(a=>(a.status||"pending")==="pending").length;
+  $("reportSummary").textContent=`The platform has ${state.users.length} user(s), ${state.courses.length} course(s), ${state.materials.length} learning material(s) (${state.materials.filter(m=>m.status==="published").length} published), ${state.assignments.length} assignment(s), ${state.announcements.length} announcement(s) and ${state.sessions.length} scheduled session(s). ${state.applications.filter(a=>(a.status||"pending")==="pending").length} tutor application(s) are awaiting review.`;
+}
+
+/* ---------- profile ---------- */
+// ---- Signup options (admin-managed dropdowns for the signup form) ----
+async function renderSignupOptions(){
+  const data=await loadSignupOptionsDoc();
+  const toText=arr=>(arr||[]).join("\n");
+  $("optInstitutions").value=toText(data.institutions);
+  $("optAcademicLevels").value=toText(data.academicLevels);
+  $("optProgrammes").value=toText(data.programmes);
+}
+$("signupOptionsForm").onsubmit=async e=>{
+  e.preventDefault();
+  const parse=t=>t.value.split("\n").map(s=>s.trim()).filter(Boolean);
+  const data={institutions:parse($("optInstitutions")),academicLevels:parse($("optAcademicLevels")),programmes:parse($("optProgrammes"))};
+  try{ await saveSignupOptionsDoc(data); show("signupOptionsStatus","Saved — new students will see these options.","success"); toast("Signup options updated."); await logAudit("signup_options_updated",{note:`${data.institutions.length} institutions, ${data.academicLevels.length} levels, ${data.programmes.length} programmes`}); }
+  catch(err){ show("signupOptionsStatus",err.message||"Could not save.","error"); }
+};
+// ---- Audit logs ----
+async function renderAuditLogs(){
+  const tbl=$("auditTable");
+  try{
+    const snap=await getDocs(query(collection(db,"auditLogs"),orderBy("createdAt","desc"),limit(50)));
+    const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+    if(!rows.length){tbl.innerHTML='<tr><td colspan="5">No admin actions recorded yet.</td></tr>';return;}
+    tbl.innerHTML=rows.map(r=>`<tr><td>${fmtDateTime(r.createdAt)}</td><td><b>${safe(r.action||"—")}</b></td><td>${safe(r.actorEmail||"—")}</td><td>${safe(r.targetLabel||r.targetUid||"—")}</td><td>${safe(r.note||"—")}</td></tr>`).join("");
+  }catch(e){console.warn(e);tbl.innerHTML='<tr><td colspan="5">Could not load audit logs (check Firestore rules for auditLogs).</td></tr>';}
+}
+$("refreshAudit").onclick=()=>renderAuditLogs();
+
+$("profileForm").onsubmit=async e=>{e.preventDefault();try{await setDoc(doc(db,"users",state.user.uid),{fullName:$("profileName").value.trim(),biography:$("profileBio").value.trim(),updatedAt:serverTimestamp()},{merge:true});show("profileStatus","Profile updated.");}catch(err){show("profileStatus",err.message||"Could not update.","error");}};
+
+/* ---------- data loading ---------- */
+async function getDocsSafe(name,qry){try{return(await getDocs(qry||collection(db,name))).docs.map(d=>({id:d.id,...d.data()}));}catch(e){console.warn("load failed",name,e);return [];}}
+async function loadAll(){
+  const [users,applications,courses,materials,assignments,announcements,sessions]=await Promise.all([
+    getDocsSafe("users"),
+    getDocsSafe("tutorApplications"),
+    getDocsSafe("courses"),
+    getDocsSafe("learningMaterials"),
+    getDocsSafe("assignments"),
+    getDocsSafe("announcements",query(collection(db,"announcements"),orderBy("createdAt","desc"),limit(50))),
+    getDocsSafe("tutorialSessions")
+  ]);
+  state.users=users;state.applications=applications;state.courses=courses;state.materials=materials;state.assignments=assignments;state.announcements=announcements;state.sessions=sessions;
+  fillCourseSelect("sessionCourse");fillCourseSelect("resourceCourse");
+  renderOverview();renderApplications();renderUsers();renderCourses();renderMaterials();renderAssignments();renderAnnouncements();renderSessions();renderReports();
+}
+
+(async()=>{
+  const session=await requireRole("admin");
+  if(!session)return;
+  state.user=session.user;state.profile=session.profile||{};
+  const name=state.profile.fullName||state.profile.name||session.user.displayName||(session.user.email?session.user.email.split("@")[0]:"Admin");
+  $("topName").textContent=name;$("topEmail").textContent=session.user.email||"";$("avatar").textContent=initials(name)||"A";
+  $("profileName").value=name;$("profileEmail").value=session.user.email||"";$("profileBio").value=state.profile.biography||"";
+  await loadAll();
+})();
+</script>
+</body></html>

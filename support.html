@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071d49">
+  <meta name="description" content="NEXUS Tutorials — help &amp; support for students">
+  <title>Help &amp; Support | NEXUS Tutorials</title>
+  <style>
+    :root {
+      --navy: #071d49;
+      --navy-deep: #04132f;
+      --navy-soft: #102e63;
+      --gold: #e8b83f;
+      --gold-light: #f7df9a;
+      --ink: #10234a;
+      --muted: #66738c;
+      --page: #f4f6fb;
+      --line: #e2e8f3;
+      --white: #fff;
+      --shadow: 0 12px 32px rgba(7, 29, 73, .07);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: var(--ink); background: var(--page); }
+    button { font: inherit; cursor: pointer; }
+    .app { min-height: 100vh; display: flex; }
+    .sidebar {
+      width: 248px; flex: 0 0 248px; min-height: 100vh;
+      background: linear-gradient(180deg, var(--navy) 0%, var(--navy-deep) 100%);
+      color: white; padding: 24px 15px 20px; display: flex; flex-direction: column;
+    }
+    .brand { text-align: center; padding: 2px 8px 30px; }
+    .brand img { width: 88px; height: 88px; object-fit: contain; display: block; margin: 0 auto 7px; }
+    .brand-name { color: var(--gold); font-weight: 800; letter-spacing: 1.5px; font-size: 21px; line-height: 1.05; }
+    .brand-sub { color: #dce5f7; font-size: 9px; letter-spacing: 3px; margin-top: 5px; }
+    .nav-label { color: #91a5c7; font-size: 10px; letter-spacing: 1.6px; padding: 0 13px 10px; text-transform: uppercase; }
+    .nav { display: grid; gap: 7px; }
+    .nav a {
+      display: flex; align-items: center; gap: 14px; min-height: 48px;
+      padding: 0 13px; border-radius: 10px; text-decoration: none;
+      color: #eaf0fb; font-size: 14px; transition: .2s ease;
+    }
+    .nav a:hover { background: rgba(255,255,255,.09); }
+    .nav a.active { background: linear-gradient(100deg, #f3c85e, #e6b33d); color: var(--navy); font-weight: 700; }
+    .nav-icon { width: 22px; text-align: center; font-size: 18px; }
+    .nav-divider { height: 1px; background: rgba(255,255,255,.2); margin: 13px 8px; }
+    .main { min-width: 0; flex: 1; }
+    .topbar {
+      height: 76px; background: var(--navy); color: white; display: flex;
+      align-items: center; justify-content: space-between; padding: 0 34px;
+      box-shadow: 0 3px 12px rgba(0,0,0,.08);
+    }
+    .top-left { display: flex; align-items: center; gap: 18px; }
+    .menu-btn { border: 0; background: transparent; color: white; font-size: 26px; padding: 5px 8px; display: none; }
+    .breadcrumb { color: #d6e0f2; font-size: 13px; }
+    .top-right { display: flex; align-items: center; gap: 23px; }
+    .notif-wrap { position: relative; }
+    .notification { position: relative; width: 34px; height: 38px; border: 0; background: transparent; color: white; padding: 5px; }
+    .notification svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .notification-count { position: absolute; top: 0; right: -2px; min-width: 17px; height: 17px; padding: 0 4px; display: grid; place-items: center; border-radius: 20px; background: #e84b54; color: white; font-size: 10px; font-weight: 700; }
+    .notif-panel { position: absolute; top: 46px; right: 0; width: 330px; max-width: 90vw; background: #fff; color: var(--ink); border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 18px 50px rgba(7,29,73,.18); z-index: 50; display: none; }
+    .notif-panel.show { display: block; }
+    .notif-head { display: flex; justify-content: space-between; align-items: center; padding: 13px 16px; border-bottom: 1px solid var(--line); }
+    .notif-head strong { color: var(--navy); font-size: 14px; }
+    .notif-head small { color: var(--muted); font-size: 11px; font-weight: 700; }
+    .notif-list { max-height: 330px; overflow: auto; }
+    .notif-item { padding: 12px 16px; border-bottom: 1px solid #f1f4fa; }
+    .notif-item:last-child { border-bottom: 0; }
+    .notif-item strong { display: block; font-size: 13px; }
+    .notif-item small { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .notif-item p { margin: 6px 0 0; font-size: 12px; color: #46536c; line-height: 1.45; }
+    .notif-empty { padding: 28px 16px; text-align: center; color: var(--muted); font-size: 12px; }
+    .user { display: flex; align-items: center; gap: 10px; font-size: 13px; color: white; text-decoration: none; }
+    .avatar { width: 37px; height: 37px; border-radius: 50%; background: #d8e2f4; color: var(--navy); display: grid; place-items: center; font-weight: 700; }
+    .content { max-width: 1600px; margin: auto; padding: 28px 30px 36px; }
+    .welcome {
+      min-height: 150px; padding: 26px 34px; border-radius: 15px; overflow: hidden;
+      color: white; background:
+        linear-gradient(90deg, rgba(4,19,47,.98) 0%, rgba(7,29,73,.94) 58%, rgba(7,29,73,.60) 100%),
+        radial-gradient(circle at 83% 50%, #31568a 0, #102d5b 32%, #071d49 70%);
+      display: flex; align-items: center; position: relative; box-shadow: var(--shadow);
+    }
+    .welcome::after { content: "?"; position: absolute; right: 8%; top: 4px; font-size: 132px; font-weight: 800; color: rgba(232,184,63,.13); }
+    .welcome-copy { position: relative; z-index: 1; border-left: 5px solid var(--gold); padding-left: 22px; }
+    .welcome h1 { margin: 0 0 8px; font-size: clamp(24px, 3vw, 34px); letter-spacing: -.6px; }
+    .welcome h1 span { color: var(--gold); }
+    .welcome p { margin: 0; color: #e2eaf7; font-size: 15px; }
+    .block-head { display: flex; justify-content: space-between; align-items: baseline; margin: 26px 0 12px; padding: 0 2px; }
+    .block-head h2 { margin: 0; font-size: 18px; }
+    .block-head small { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .contact-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .contact-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 20px 18px; text-align: center; box-shadow: 0 5px 18px rgba(7,29,73,.035); }
+    .contact-card .cicon { width: 48px; height: 48px; border-radius: 50%; background: var(--navy); color: var(--gold); display: grid; place-items: center; margin: 0 auto 12px; font-size: 22px; }
+    .contact-card .cicon svg { width: 24px; height: 24px; }
+    .contact-card h3 { margin: 0 0 6px; font-size: 14px; color: var(--navy); }
+    .contact-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .contact-card a { color: #1764cb; text-decoration: none; word-break: break-word; }
+    .lower-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, .9fr); gap: 18px; margin-top: 20px; }
+    .panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 5px 18px rgba(7,29,73,.035); overflow: hidden; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+    .panel-head h2 { margin: 0; font-size: 17px; }
+    .panel-head small { color: var(--muted); font-size: 11px; font-weight: 600; }
+    .panel-body { padding: 18px 20px; }
+    .field { margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+    .field input, .field select, .field textarea {
+      width: 100%; border: 1px solid #d6dfef; border-radius: 9px; padding: 10px 12px;
+      font: inherit; font-size: 13px; color: var(--ink); background: #fff;
+    }
+    .field textarea { min-height: 120px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus { outline: 0; border-color: #8eaddc; box-shadow: 0 0 0 4px rgba(37,99,201,.09); }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .btn-submit { width: 100%; border: 0; border-radius: 10px; background: linear-gradient(100deg, #f3c85e, #e6b33d); color: var(--navy); font-weight: 800; padding: 13px; font-size: 14px; }
+    .btn-submit:disabled { opacity: .65; cursor: wait; }
+    .ticket-list { padding: 0 18px; }
+    .ticket-item { display: flex; align-items: center; gap: 12px; padding: 13px 3px; border-bottom: 1px solid #edf0f6; }
+    .ticket-item:last-child { border-bottom: 0; }
+    .ticket-item strong { font-size: 13px; display: block; }
+    .ticket-item small { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; }
+    .badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px; white-space: nowrap; }
+    .badge.open { background: #e1ecff; color: #1764cb; }
+    .badge.in-progress, .badge.soon { background: #fff3d9; color: #9a6b00; }
+    .badge.resolved, .badge.submitted { background: #e3f6e8; color: #1e7a3a; }
+    .badge.closed { background: #eceff5; color: #66738c; }
+    .empty-note { padding: 24px; color: var(--muted); font-size: 12px; text-align: center; }
+    .faq details { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; background: #fff; }
+    .faq details summary { padding: 14px 16px; cursor: pointer; font-weight: 700; font-size: 13px; color: var(--navy); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    .faq details summary::-webkit-details-marker { display: none; }
+    .faq details summary::after { content: "+"; color: var(--gold); font-size: 18px; font-weight: 800; }
+    .faq details[open] summary::after { content: "–"; }
+    .faq details p { padding: 0 16px 14px; margin: 0; color: #46536c; font-size: 13px; line-height: 1.55; }
+    .sidebar-backdrop { display: none; }
+    @media (max-width: 1050px) {
+      .app { display: block; }
+      .menu-btn { display: inline-block; }
+      .sidebar { position: fixed; z-index: 40; left: -268px; top: 0; width: 248px; height: 100vh; min-height: 0; transition: left .26s ease; box-shadow: 10px 0 30px rgba(0,0,0,.25); }
+      .sidebar.open { left: 0; }
+      .sidebar-backdrop { position: fixed; inset: 0; background: rgba(4,19,47,.5); z-index: 35; display: none; }
+      .sidebar-backdrop.show { display: block; }
+      .lower-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .topbar { height: 64px; padding: 0 15px; }
+      .breadcrumb { display: none; }
+      .top-right { gap: 15px; }
+      .user-name { display: none; }
+      .content { padding: 18px 14px 28px; }
+      .welcome { min-height: 130px; padding: 22px 18px; }
+      .welcome p { font-size: 13px; line-height: 1.5; }
+      .contact-grid { grid-template-columns: 1fr; }
+      .field-row { grid-template-columns: 1fr; }
+      .notif-panel { right: -8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <img src="logo.png" alt="NEXUS Tutorials logo" onerror="this.style.display='none'">
+        <div class="brand-name">NEXUS<br>TUTORIALS</div>
+        <div class="brand-sub">LEARN • PRACTISE • EXCEL</div>
+      </div>
+      <div class="nav-label">Learning space</div>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="dashboard.html"><span class="nav-icon">⌂</span><span class="nav-text">Dashboard</span></a>
+        <a href="task.html"><span class="nav-icon">✓</span><span class="nav-text">Tasks</span></a>
+        <a href="videos.html"><span class="nav-icon">▶</span><span class="nav-text">Videos</span></a>
+        <a href="documents.html"><span class="nav-icon">▤</span><span class="nav-text">Documents</span></a>
+        <a href="pastpapers.html"><span class="nav-icon">▣</span><span class="nav-text">Past Papers</span></a>
+        <a href="quiz.html"><span class="nav-icon">☷</span><span class="nav-text">Quizzes</span></a>
+        <div class="nav-divider"></div>
+        <a class="active" href="support.html"><span class="nav-icon">?</span><span class="nav-text">Support</span></a>
+        <a href="admin.html"><span class="nav-icon">▦</span><span class="nav-text">Admin</span></a>
+        <a href="#" id="logoutLink"><span class="nav-icon">⇥</span><span class="nav-text">Logout</span></a>
+      </nav>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="main" id="support">
+      <header class="topbar">
+        <div class="top-left">
+          <button class="menu-btn" id="menuBtn" aria-label="Open navigation">☰</button>
+          <span class="breadcrumb">Student Portal&nbsp; / &nbsp;Help &amp; Support</span>
+        </div>
+        <div class="top-right">
+          <div class="notif-wrap">
+            <button class="notification" type="button" id="notifBtn" aria-label="Notifications" title="Notifications">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg>
+              <span class="notification-count" id="notifCount" style="display:none">0</span>
+            </button>
+            <div class="notif-panel" id="notifPanel" role="dialog" aria-label="Notifications">
+              <div class="notif-head"><strong>Notifications</strong><small id="notifUnreadLabel"></small></div>
+              <div class="notif-list" id="notifList"><div class="notif-empty">Loading notifications…</div></div>
+            </div>
+          </div>
+          <a class="user" href="dashboard.html" aria-label="Your account"><div class="avatar" id="avatar">…</div><span class="user-name" id="userName">Loading…&nbsp; ▾</span></a>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="welcome">
+          <div class="welcome-copy">
+            <h1>Hi <span id="welcomeName">there</span>, how can we help?</h1>
+            <p>Find quick answers below, reach the NEXUS team directly, or send us a request and we'll get back to you.</p>
+          </div>
+        </section>
+
+        <div class="block-head"><h2>Contact us</h2><small>We typically reply within one working day</small></div>
+        <div class="contact-grid">
+          <div class="contact-card">
+            <div class="cicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg></div>
+            <h3>Email</h3>
+            <p><a href="mailto:nexusacademy38@gmail.com">nexusacademy38@gmail.com</a></p>
+          </div>
+          <div class="contact-card">
+            <div class="cicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></div>
+            <h3>Call</h3>
+            <p><a href="tel:+260768037965">+260 76 803 7965</a><br>Mon–Fri, 9:00–17:00</p>
+          </div>
+          <div class="contact-card">
+            <div class="cicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></div>
+            <h3>Visit</h3>
+            <p><a href="https://www.google.com/maps/search/?api=1&amp;query=Riverside+Kitwe+Copperbelt+Zambia" target="_blank" rel="noopener">Copperbelt, Kitwe — Riverside</a></p>
+          </div>
+        </div>
+
+        <div class="lower-grid">
+          <section class="panel" aria-labelledby="formTitle">
+            <div class="panel-head"><h2 id="formTitle">Submit a support request</h2><small>Replies go to your account email</small></div>
+            <div class="panel-body">
+              <form id="supportForm" novalidate>
+                <div class="field">
+                  <label for="subject">Subject</label>
+                  <input id="subject" name="subject" type="text" maxlength="120" placeholder="Briefly, what do you need help with?" required>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="category">Category</label>
+                    <select id="category" name="category">
+                      <option value="Technical issue">Technical issue</option>
+                      <option value="Account &amp; login">Account &amp; login</option>
+                      <option value="Course content">Course content</option>
+                      <option value="Enrollment &amp; billing">Enrollment &amp; billing</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="priority">Priority</label>
+                    <select id="priority" name="priority">
+                      <option value="Low">Low</option>
+                      <option value="Normal" selected>Normal</option>
+                      <option value="High">High</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="message">Message</label>
+                  <textarea id="message" name="message" maxlength="2000" placeholder="Describe your issue or question in as much detail as you can." required></textarea>
+                </div>
+                <button class="btn-submit" type="submit" id="submitBtn">Send request</button>
+              </form>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="ticketsTitle">
+            <div class="panel-head"><h2 id="ticketsTitle">Your recent requests</h2><small id="ticketCount">Submitted by you</small></div>
+            <div class="ticket-list" id="ticketList"><div class="empty-note">Loading your requests…</div></div>
+          </section>
+        </div>
+
+        <div class="block-head"><h2>Frequently asked questions</h2><small>Tap a question to expand</small></div>
+        <div class="faq">
+          <details><summary>How do I reset my password?</summary><p>Open the login page and choose "Forgot password". You'll receive a reset link by email. If it doesn't arrive within a few minutes, submit a request above and select <strong>Account &amp; login</strong>.</p></details>
+          <details><summary>Why can't I see any videos or documents?</summary><p>Student pages only show resources your tutor has marked as <em>published</em>. If a section is empty, nothing has been published for it yet — check back soon, or ask your tutor when the next upload is due.</p></details>
+          <details><summary>Where do I find my timetable and assignments?</summary><p>Open <strong>Tasks</strong> from the side menu. Your weekly timetable, upcoming tutorials, courses and assignments (with due dates and status) are all collected there.</p></details>
+          <details><summary>How do I submit an assignment?</summary><p>Go to <strong>Tasks → Assignments</strong> and open the assignment. If your tutor has attached an upload link or resource, follow it; otherwise use the form on this page to ask how they'd like you to submit.</p></details>
+          <details><summary>How do I contact my tutor?</summary><p>Your tutor's name appears next to each session on the <strong>Tasks</strong> page timetable. For tutor-specific questions, submit a request here and choose <strong>Course content</strong> — we'll route it to the right tutor.</p></details>
+          <details><summary>My timetable looks like a default schedule.</summary><p>Until an admin saves a custom timetable in Firestore, the page shows the standard NEXUS weekly schedule built from your course list. Your admin can replace it at any time.</p></details>
+          <details><summary>Where are my quiz results?</summary><p>Quiz results are shown on the <strong>Quizzes</strong> page after you complete a quiz. If a result is missing, the quiz may still be in progress or not yet graded — submit a request if it's overdue.</p></details>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="nexusToast" style="position:fixed;bottom:22px;right:22px;z-index:200;max-width:360px;padding:13px 16px;border-radius:9px;background:#071d49;color:#fff;font:13px Arial;box-shadow:0 12px 32px rgba(7,29,73,.25);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none"></div>
+
+  <script type="module">
+    // Self-contained: Firebase config + helpers inlined so the page runs under
+    // file:// and on a static host, matching dashboard.html / task.html.
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+    import { getFirestore, collection, getDocs, getDoc, doc, query, where, orderBy, limit, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCQ07NiBnLXoknEX6uOwv3vRmMO0LptxeM",
+      authDomain: "nexus-tutorials.firebaseapp.com",
+      projectId: "nexus-tutorials",
+      storageBucket: "nexus-tutorials.firebasestorage.app",
+      messagingSenderId: "797291123478",
+      appId: "1:797291123478:web:d922190431d58782dbb637",
+      measurementId: "G-BDGR13DP16"
+    };
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const $ = id => document.getElementById(id);
+    const escapeHtml = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const fmtDate = v => { try { const d = v?.toDate ? v.toDate() : new Date(v); return isNaN(d) ? "—" : d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); } catch { return "—"; } };
+    const fmtDateTime = v => { try { const d = v?.toDate ? v.toDate() : new Date(v); return isNaN(d) ? "—" : d.toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch { return "—"; } };
+    const initials = name => { const p = String(name || "").trim().split(/\s+/).filter(Boolean); return ((p[0]?.[0] || "") + (p[1]?.[0] || "")).toUpperCase(); };
+    const firstName = name => String(name || "").trim().split(/\s+/)[0] || "there";
+
+    async function getUserProfile(uid) { try { const s = await getDoc(doc(db, "users", uid)); return s.exists() ? s.data() : {}; } catch { return {}; } }
+    function requireAuth() { return new Promise(resolve => { onAuthStateChanged(auth, u => { if (u) resolve(u); else window.location.href = "login.html"; }); }); }
+    async function doLogout() { if (!confirm("Are you sure you want to log out?")) return; try { await signOut(auth); } catch {} window.location.href = "login.html"; }
+    async function loadPublishedMaterials() { try { const snap = await getDocs(query(collection(db, "learningMaterials"), where("status", "==", "published"))); return snap.docs.map(d => ({ id: d.id, ...d.data() })); } catch (e) { console.warn(e); return []; } }
+    async function loadAnnouncements() { try { const snap = await getDocs(query(collection(db, "announcements"), orderBy("createdAt", "desc"), limit(20))); return snap.docs.map(d => ({ id: d.id, ...d.data() })); } catch (e) { console.warn(e); return []; } }
+
+    function toast(message, type = "success") {
+      const el = $("nexusToast");
+      el.textContent = message;
+      el.style.background = type === "error" ? "#b3261e" : type === "info" ? "#102e63" : "#071d49";
+      el.style.opacity = "1";
+      el.style.transform = "translateY(0)";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.opacity = "0"; el.style.transform = "translateY(10px)"; }, 3800);
+    }
+
+    /* ---------- sidebar drawer ---------- */
+    const sidebar = $("sidebar"), menuBtn = $("menuBtn"), backdrop = $("sidebarBackdrop");
+    function closeDrawer() { sidebar.classList.remove("open"); backdrop.classList.remove("show"); }
+    menuBtn.addEventListener("click", e => { e.stopPropagation(); const open = sidebar.classList.toggle("open"); backdrop.classList.toggle("show", open); });
+    backdrop.addEventListener("click", closeDrawer);
+    document.addEventListener("click", e => { if (sidebar.classList.contains("open") && !sidebar.contains(e.target) && !menuBtn.contains(e.target) && !backdrop.contains(e.target)) closeDrawer(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { closeDrawer(); $("notifPanel").classList.remove("show"); } });
+    sidebar.querySelectorAll(".nav a").forEach(a => a.addEventListener("click", closeDrawer));
+
+    /* ---------- auth + personalisation ---------- */
+    const user = await requireAuth();
+    let displayName = "Student";
+    if (user) {
+      const profile = await getUserProfile(user.uid);
+      displayName = profile.fullName || profile.name || user.displayName || (user.email ? user.email.split("@")[0] : "Student");
+      $("welcomeName").textContent = firstName(displayName);
+      $("userName").innerHTML = escapeHtml(displayName) + "&nbsp; ▾";
+      $("avatar").textContent = initials(displayName) || (user.email ? user.email[0].toUpperCase() : "U");
+    }
+
+    /* ---------- notifications (shared read state with dashboard/task) ---------- */
+    const SEEN_KEY = "nexus_dash_seen_v1";
+    const seenIds = () => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "[]"); } catch { return []; } };
+    const markSeen = ids => { const s = new Set(seenIds()); ids.forEach(i => s.add(i)); localStorage.setItem(SEEN_KEY, JSON.stringify([...s])); };
+    let notifIds = [];
+    function renderNotifications(notes) {
+      const seen = new Set(seenIds());
+      const unread = notes.filter(n => !seen.has(n.id)).length;
+      const badge = $("notifCount");
+      if (unread > 0) { badge.textContent = unread > 99 ? "99+" : unread; badge.style.display = ""; } else { badge.style.display = "none"; }
+      $("notifUnreadLabel").textContent = unread > 0 ? unread + " unread" : "";
+      notifIds = notes.map(n => n.id);
+      const list = $("notifList");
+      if (!notes.length) { list.innerHTML = '<div class="notif-empty">No notifications yet.</div>'; return; }
+      list.innerHTML = notes.map(n => `<div class="notif-item"><strong>${escapeHtml(n.title)}</strong><small>${escapeHtml(n.kind)} · ${fmtDateTime(n.date)}</small>${n.body ? `<p>${escapeHtml(n.body.slice(0, 140))}</p>` : ""}</div>`).join("");
+    }
+    async function buildNotifications(published) {
+      const anns = await loadAnnouncements();
+      const notes = [];
+      anns.forEach(a => notes.push({ id: "ann_" + a.id, kind: "Announcement", title: a.title || "Announcement", body: a.message || a.body || "", date: a.createdAt }));
+      const cutoff = Date.now() - 60 * 24 * 3600 * 1000;
+      published.forEach(m => {
+        const ts = (m.publishedAt || m.createdAt)?.seconds ? (m.publishedAt || m.createdAt).seconds * 1000 : 0;
+        if (ts >= cutoff) notes.push({ id: "mat_" + m.id, kind: (m.type || "Resource") + " published", title: m.title || m.topic || "New resource", body: (m.courseName || m.courseCode || "General") + " · " + (m.type || ""), date: m.publishedAt || m.createdAt });
+      });
+      notes.sort((a, b) => ((b.date?.seconds || 0) - (a.date?.seconds || 0)));
+      renderNotifications(notes);
+    }
+    $("notifBtn").addEventListener("click", e => {
+      e.stopPropagation();
+      const panel = $("notifPanel");
+      const show = !panel.classList.contains("show");
+      panel.classList.toggle("show", show);
+      if (show) { markSeen(notifIds); $("notifCount").style.display = "none"; $("notifUnreadLabel").textContent = ""; }
+    });
+    document.addEventListener("click", e => { const panel = $("notifPanel"); if (panel.classList.contains("show") && !panel.contains(e.target) && !$("notifBtn").contains(e.target)) panel.classList.remove("show"); });
+
+    /* ---------- support request form + your tickets ---------- */
+    const form = $("supportForm"), submitBtn = $("submitBtn");
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const subject = $("subject").value.trim();
+      const message = $("message").value.trim();
+      const category = $("category").value;
+      const priority = $("priority").value;
+      if (!subject || !message) { toast("Please add a subject and a message.", "error"); return; }
+      const orig = submitBtn.textContent;
+      submitBtn.disabled = true; submitBtn.textContent = "Sending…";
+      try {
+        await addDoc(collection(db, "supportTickets"), {
+          subject, category, priority, message,
+          createdBy: user.uid, createdByName: displayName, email: user.email || "",
+          status: "open", createdAt: serverTimestamp()
+        });
+        toast("Your request has been submitted. We'll reply by email.");
+        form.reset();
+        loadTickets();
+      } catch (err) {
+        console.error(err);
+        toast("Could not submit right now. Check your connection and try again.", "error");
+      } finally {
+        submitBtn.disabled = false; submitBtn.textContent = orig;
+      }
+    });
+
+    async function loadTickets() {
+      const list = $("ticketList");
+      if (!user) { list.innerHTML = '<div class="empty-note">Sign in to see your requests.</div>'; return; }
+      try {
+        const snap = await getDocs(query(collection(db, "supportTickets"), where("createdBy", "==", user.uid)));
+        const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        items.sort((a, b) => ((b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)));
+        renderTickets(items);
+      } catch (e) {
+        console.warn(e);
+        list.innerHTML = '<div class="empty-note">We couldn\'t load your requests just now. Please try again shortly.</div>';
+      }
+    }
+    function renderTickets(items) {
+      const list = $("ticketList");
+      $("ticketCount").textContent = items.length ? items.length + " request" + (items.length === 1 ? "" : "s") : "Submitted by you";
+      if (!items.length) { list.innerHTML = '<div class="empty-note">You haven\'t submitted any requests yet. Use the form to send one.</div>'; return; }
+      list.innerHTML = items.slice(0, 12).map(t => {
+        const st = String(t.status || "open").toLowerCase().replace(/\s+/g, "-");
+        const cls = ["open", "in-progress", "resolved", "closed"].includes(st) ? st : "open";
+        return `<div class="ticket-item"><div style="flex:1;min-width:0"><strong>${escapeHtml(t.subject)}</strong>` +
+          `<small>${escapeHtml(t.category || "—")} · ${escapeHtml(t.priority || "—")} · ${fmtDate(t.createdAt)}</small></div>` +
+          `<span class="badge ${cls}">${escapeHtml(t.status || "open")}</span></div>`;
+      }).join("");
+    }
+
+    $("logoutLink").addEventListener("click", e => { e.preventDefault(); doLogout(); });
+
+    /* ---------- initial load ---------- */
+    loadTickets();
+    buildNotifications(await loadPublishedMaterials());
+  </script>
+</body>
+</html>
