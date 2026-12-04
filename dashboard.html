@@ -30,7 +30,7 @@
       background: var(--page);
     }
     button { font: inherit; cursor: pointer; }
-    .app { min-height: 100vh; display: flex; }
+    .app { min-height: 100vh; display: flex; visibility: hidden; }
     .sidebar {
       width: 248px; flex: 0 0 248px; min-height: 100vh;
       background: linear-gradient(180deg, var(--navy) 0%, var(--navy-deep) 100%);
@@ -50,6 +50,7 @@
     }
     .nav a:hover { background: rgba(255,255,255,.09); }
     .nav a.active { background: linear-gradient(100deg, #f3c85e, #e6b33d); color: var(--navy); font-weight: 700; }
+    .nav a[hidden] { display: none !important; }
     .nav-icon { width: 22px; text-align: center; font-size: 18px; }
     .nav-divider { height: 1px; background: rgba(255,255,255,.2); margin: 13px 8px; }
     .main { min-width: 0; flex: 1; }
@@ -111,7 +112,7 @@
     .resource-list { padding: 0 18px; }
     .resource {
       display: flex; align-items: center; gap: 13px; padding: 15px 3px;
-      border-bottom: 1px solid #edf0f6;
+      border-bottom: 1px solid #edf0f6; color: var(--ink); text-decoration: none;
     }
     .resource:last-child { border-bottom: 0; }
     .file-icon { width: 40px; height: 43px; border-radius: 8px; display: grid; place-items: center; color: white; font-size: 11px; font-weight: 700; }
@@ -188,12 +189,15 @@
         <a class="active" href="index.html"><span class="nav-icon">⌂</span><span class="nav-text">Dashboard</span></a>
         <a href="videos.html"><span class="nav-icon">▶</span><span class="nav-text">Videos</span></a>
         <a href="documents.html"><span class="nav-icon">▤</span><span class="nav-text">Documents</span></a>
-        <a href="pastpapers.html"><span class="nav-icon">▣</span><span class="nav-text">Past Papers</span></a>
+        <a href="pastpaper.html"><span class="nav-icon">▣</span><span class="nav-text">Past Papers</span></a>
         <a href="quiz.html"><span class="nav-icon">☷</span><span class="nav-text">Quizzes</span></a>
         <div class="nav-divider"></div>
         <a href="profile.html"><span class="nav-icon">◉</span><span class="nav-text">Profile</span></a>
         <a href="settings.html"><span class="nav-icon">⚙</span><span class="nav-text">Settings</span></a>
-        <a href="admin.html"><span class="nav-icon">▦</span><span class="nav-text">Admin</span></a>
+        <a href="task.html"><span class="nav-icon">☑</span><span class="nav-text">Task</span></a>
+        <a href="support.html"><span class="nav-icon">?</span><span class="nav-text">Help &amp; Support</span></a>
+        <a href="tutor.html" id="navTutor" hidden><span class="nav-icon">✎</span><span class="nav-text">Tutor</span></a>
+        <a href="admin.html" id="navAdmin" hidden><span class="nav-icon">▦</span><span class="nav-text">Admin</span></a>
         <a href="#" id="logoutLink"><span class="nav-icon">⇥</span><span class="nav-text">Logout</span></a>
       </nav>
     </aside>
@@ -208,14 +212,14 @@
           <button class="notification" type="button" aria-label="Notifications" title="Notifications">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg><span class="notification-count">2</span>
           </button>
-          <a class="user" href="profile.html" aria-label="Open profile"><div class="avatar">E</div><span class="user-name">Enock Kaunda&nbsp; ▾</span></a>
+          <a class="user" href="profile.html" aria-label="Open profile"><div class="avatar" id="topAvatar">S</div><span class="user-name" id="topUserName">Student&nbsp; ▾</span></a>
         </div>
       </header>
 
       <div class="content">
         <section class="welcome">
           <div class="welcome-copy">
-            <h1>Welcome back, <span>Enock!</span></h1>
+            <h1>Welcome back, <span id="welcomeName">Student!</span></h1>
             <p>Your learning journey continues here. Keep building your understanding, one lesson at a time.</p>
           </div>
         </section>
@@ -229,7 +233,7 @@
           <div class="learning-grid">
             <a class="learning-card" href="videos.html"><span class="round-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"></path></svg></span><span><h3>Videos</h3><p>Watch tutorial lessons</p></span><span class="card-arrow">›</span></a>
             <a class="learning-card" href="documents.html"><span class="round-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"></path><path d="M14 3v6h5M9 13h7M9 17h7"></path></svg></span><span><h3>Documents</h3><p>Access notes and handouts</p></span><span class="card-arrow">›</span></a>
-            <a class="learning-card" href="pastpapers.html"><span class="round-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M8 3v4M16 3v4M8 11h8M8 15h5"></path></svg></span><span><h3>Past Papers</h3><p>Practise previous exams</p></span><span class="card-arrow">›</span></a>
+            <a class="learning-card" href="pastpaper.html"><span class="round-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M8 3v4M16 3v4M8 11h8M8 15h5"></path></svg></span><span><h3>Past Papers</h3><p>Practise previous exams</p></span><span class="card-arrow">›</span></a>
             <a class="learning-card" href="quiz.html"><span class="round-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="m8 9 1.5 1.5L12 8M14 10h2M8 15l1.5 1.5L12 14M14 16h2"></path></svg></span><span><h3>Quizzes</h3><p>Test your understanding</p></span><span class="card-arrow">›</span></a>
           </div>
         </section>
@@ -238,10 +242,7 @@
           <section class="panel" aria-labelledby="recentTitle">
             <div class="panel-head"><h2 id="recentTitle">Recent Learning Resources</h2><button class="text-link" data-section="All Resources">View all&nbsp; →</button></div>
             <div class="resource-list">
-              <div class="resource"><div class="file-icon file-video">▶</div><div class="resource-info"><strong>Wave Optics – Part 1</strong><span>Physics&nbsp; • &nbsp;Video lesson</span></div><span class="resource-time">Recently added</span></div>
-              <div class="resource"><div class="file-icon file-pdf">PDF</div><div class="resource-info"><strong>Optics Revision Notes</strong><span>Physics&nbsp; • &nbsp;Document</span></div><span class="resource-time">Recently added</span></div>
-              <div class="resource"><div class="file-icon file-video">▶</div><div class="resource-info"><strong>Differential Equations – Basics</strong><span>Mathematics&nbsp; • &nbsp;Video lesson</span></div><span class="resource-time">Recently added</span></div>
-              <div class="resource"><div class="file-icon file-pdf">PDF</div><div class="resource-info"><strong>Mathematics Practice Paper</strong><span>Mathematics&nbsp; • &nbsp;Past paper</span></div><span class="resource-time">Recently added</span></div>
+              <div class="empty-note" id="recentStatus">Loading recent resources…</div>
             </div>
           </section>
 
@@ -258,7 +259,23 @@
   </div>
   <div class="toast" id="toast" role="status"></div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, collection, query, where, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCQ07NiBnLXoknEX6uOwv3vRmMO0LptxeM",
+      authDomain: "nexus-tutorials.firebaseapp.com",
+      projectId: "nexus-tutorials",
+      storageBucket: "nexus-tutorials.firebasestorage.app",
+      messagingSenderId: "797291123478",
+      appId: "1:797291123478:web:d922190431d58782dbb637"
+    };
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
     const sidebar = document.getElementById('sidebar');
     const menuBtn = document.getElementById('menuBtn');
     const searchInput = document.getElementById('resourceSearch');
@@ -309,12 +326,94 @@
       } else if (empty) empty.remove();
     });
 
-    document.getElementById('logoutLink').addEventListener('click', (event) => {
-      event.preventDefault();
-      if (confirm('Are you sure you want to log out?')) {
-        // Connect Firebase signOut here when authentication is integrated.
-        window.location.href = 'login.html';
+    // Personalise the greeting from the signed-in user's profile.
+    function paintUser(profile, user) {
+      const name = (profile && (profile.fullName || profile.name)) || (user && user.displayName) || 'Student';
+      const first = name.split(' ')[0];
+      const wEl = document.getElementById('welcomeName'); if (wEl) wEl.textContent = first + '!';
+      const av = document.getElementById('topAvatar'); if (av) av.textContent = (first.charAt(0) || 'S').toUpperCase();
+      const un = document.getElementById('topUserName'); if (un) un.textContent = name + '  ▾';
+    }
+
+    // Live "Recent Learning Resources": reads published materials from Firestore,
+    // newest first. Silent on any error — the panel falls back to a friendly empty
+    // state and never exposes Firestore errors to the user.
+    const TYPE_META = {
+      "Videos":      { cls: "file-video", icon: "▶",  page: "videos.html",    label: "Video lesson" },
+      "Documents":   { cls: "file-pdf",   icon: "PDF", page: "documents.html", label: "Document" },
+      "Past Papers": { cls: "file-pdf",   icon: "PP",  page: "pastpaper.html", label: "Past paper" },
+      "Quiz":        { cls: "file-quiz",  icon: "Q",   page: "quiz.html",      label: "Quiz" }
+    };
+    async function loadRecentResources() {
+      const list = document.querySelector('.resource-list');
+      if (!list) return;
+      let items = [];
+      try {
+        const snap = await getDocs(query(
+          collection(db, 'learningMaterials'),
+          where('status', '==', 'published'),
+          orderBy('updatedAt', 'desc'),
+          limit(6)
+        ));
+        items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      } catch (e) {
+        list.innerHTML = '<div class="empty-note">Recent resources will appear here once tutors publish content.</div>';
+        return;
       }
+      if (!items.length) {
+        list.innerHTML = '<div class="empty-note">No learning resources have been published yet. Check back soon.</div>';
+        return;
+      }
+      list.innerHTML = '';
+      items.forEach(r => {
+        const type = r.type || 'Documents';
+        const meta = TYPE_META[type] || TYPE_META["Documents"];
+        const course = r.courseName || r.courseCode || 'General';
+        const title = r.title || r.topic || 'Untitled resource';
+        const row = document.createElement('a');
+        row.className = 'resource';
+        row.href = r.fileUrl || meta.page;
+        if (r.fileUrl) { row.target = '_blank'; row.rel = 'noopener'; }
+        const ic = document.createElement('div'); ic.className = 'file-icon ' + meta.cls; ic.textContent = meta.icon;
+        const info = document.createElement('div'); info.className = 'resource-info';
+        const st = document.createElement('strong'); st.textContent = title;
+        const sp = document.createElement('span'); sp.textContent = course + '  •  ' + meta.label;
+        info.appendChild(st); info.appendChild(sp);
+        const time = document.createElement('span'); time.className = 'resource-time'; time.textContent = 'Recently added';
+        row.appendChild(ic); row.appendChild(info); row.appendChild(time);
+        list.appendChild(row);
+      });
+    }
+
+    // Role-aware side menu. Admin and Tutor are hidden in the HTML and revealed
+    // only when the signed-in user's profile role matches. Firestore errors are
+    // never shown to the user — on any failure both links simply stay hidden and
+    // the page behaves like a normal student dashboard.
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) { window.location.replace('login.html'); return; }
+      // Auth confirmed — reveal the shell now. It is hidden via CSS so the page
+      // never blinks open for logged-out visitors. Role-gated links stay hidden
+      // until the profile read below resolves, so nothing wrong-role flashes.
+      const shell = document.querySelector('.app');
+      if (shell) shell.style.visibility = 'visible';
+      let role = null, profile = null;
+      try {
+        const snap = await getDoc(doc(db, 'users', user.uid));
+        if (snap.exists()) { profile = snap.data(); role = profile.role || null; }
+      } catch (e) {
+        // Silent: users must never see Firestore errors.
+      }
+      if (role === 'admin') { const el = document.getElementById('navAdmin'); if (el) el.hidden = false; }
+      if (role === 'tutor') { const el = document.getElementById('navTutor'); if (el) el.hidden = false; }
+      paintUser(profile, user);
+      loadRecentResources();
+    });
+
+    document.getElementById('logoutLink').addEventListener('click', async (event) => {
+      event.preventDefault();
+      if (!confirm('Are you sure you want to log out?')) return;
+      try { await signOut(auth); } catch (e) { /* ignore */ }
+      window.location.href = 'login.html';
     });
   </script>
 </body>
