@@ -53,132 +53,103 @@ footer{text-align:center;padding:20px;color:#8a96aa;font-size:11px}
   <div class="vbody" id="vbody"></div>
 </div>
 
-<script>
-/* ---------- Edit here ---------- */
-const COURSES = [
-  { code: 'MPH220', name: 'Classical Mechanics', icon: '⚛' },
-  { code: 'PHP241', name: 'Astronomy', icon: '✦' },
-  { code: 'MPH210', name: 'Mathematical Methods of Physics', icon: '∑' }
-];
+<script type="module">
+import { requireAuth, loadCourses, loadPublishedMaterials, PAPER_TYPES, embedUrl } from "./nexus.js";
 
-const TYPES = [
-  { id: 'test1', label: 'Test 1', icon: '①' },
-  { id: 'test2', label: 'Test 2', icon: '②' },
-  { id: 'sessional', label: 'Sessional Exams', icon: '▣' },
-  { id: 'assignment', label: 'Assignments', icon: '✎' }
-];
+const el=id=>document.getElementById(id);
+let courses=[], papers=[], course=null, type=null;
 
-/* Add each uploaded paper here. Example:
-   { code: 'MPH220', type: 'test1', title: 'Classical Mechanics Test 1', year: '2025', url: 'https://drive.google.com/file/d/FILE_ID/view' }
-   type is one of: test1, test2, sessional, assignment.
-   url can be a Google Drive share link or a direct link to a PDF. */
-const PAPERS = [];
-/* ------------------------------- */
+(async()=>{
+  await requireAuth();
+  courses=await loadCourses();
+  papers=(await loadPublishedMaterials()).filter(m=>m.type==='Past Papers');
+  renderCourses();
+})();
 
-const el = id => document.getElementById(id);
-let course = null, type = null;
+function view(which){['courses','types','papers'].forEach(x=>el(x).classList.toggle('hidden',x!==which)); window.scrollTo(0,0)}
+function courseMatches(p,c){return p.courseId===c.id||p.courseCode===c.code||(p.courseName||'').toLowerCase()===String(c.name).toLowerCase()}
+const count=(c,t)=>papers.filter(p=>courseMatches(p,c)&&(!t||p.paperType===t.id));
+const plural=n=>n+' paper'+(n===1?'':'s');
 
-function view(which) {
-  ['courses', 'types', 'papers'].forEach(x => el(x).classList.toggle('hidden', x !== which));
-  window.scrollTo(0, 0);
-}
-const count = (c, t) => PAPERS.filter(p => p.code === c.code && (!t || p.type === t.id)).length;
-const plural = n => n + ' paper' + (n === 1 ? '' : 's');
-
-function renderCourses() {
-  el('courseGrid').innerHTML = '';
-  COURSES.forEach(c => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'course'; b.dataset.search = (c.name + ' ' + c.code).toLowerCase();
-    b.innerHTML = '<span class="ico"></span><h3></h3><span class="code"></span><small></small>';
-    b.querySelector('.ico').textContent = c.icon;
-    b.querySelector('h3').textContent = c.name;
-    b.querySelector('.code').textContent = c.code;
-    b.querySelector('small').textContent = plural(count(c));
-    b.onclick = () => selectCourse(c);
+function renderCourses(){
+  el('courseGrid').innerHTML='';
+  courses.forEach(c=>{
+    const b=document.createElement('button'); b.type='button'; b.className='course'; b.dataset.search=(c.name+' '+c.code).toLowerCase();
+    b.innerHTML='<span class="ico"></span><h3></h3><span class="code"></span><small></small>';
+    b.querySelector('.ico').textContent=c.icon||'\u25a3';
+    b.querySelector('h3').textContent=c.name;
+    b.querySelector('.code').textContent=c.code;
+    b.querySelector('small').textContent=plural(count(c));
+    b.onclick=()=>selectCourse(c);
     el('courseGrid').append(b);
   });
 }
-
-function selectCourse(c) {
-  course = c;
-  el('courseTitle').textContent = c.name + ' (' + c.code + ')';
-  el('typeGrid').innerHTML = '';
-  TYPES.forEach(t => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'cat';
-    b.innerHTML = '<span class="ico"></span><span><strong></strong><small></small></span>';
-    b.querySelector('.ico').textContent = t.icon;
-    b.querySelector('strong').textContent = t.label;
-    b.querySelector('small').textContent = plural(count(c, t));
-    b.onclick = () => selectType(t);
+function selectCourse(c){
+  course=c;
+  el('courseTitle').textContent=c.name+' ('+c.code+')';
+  el('typeGrid').innerHTML='';
+  PAPER_TYPES.forEach(t=>{
+    const b=document.createElement('button'); b.type='button'; b.className='cat';
+    b.innerHTML='<span class="ico"></span><span><strong></strong><small></small></span>';
+    b.querySelector('.ico').textContent=t.icon;
+    b.querySelector('strong').textContent=t.label;
+    b.querySelector('small').textContent=plural(count(c,t));
+    b.onclick=()=>selectType(t);
     el('typeGrid').append(b);
   });
-  el('crumb').textContent = c.name + ' (' + c.code + ')';
+  el('crumb').textContent=c.name+' ('+c.code+')';
   view('types');
 }
-
-function selectType(t) {
-  type = t;
-  el('typeTitle').textContent = t.label;
-  el('typeSubtitle').textContent = course.name + ' (' + course.code + ')';
-  el('paperSearch').value = '';
+function selectType(t){
+  type=t;
+  el('typeTitle').textContent=t.label;
+  el('typeSubtitle').textContent=course.name+' ('+course.code+')';
+  el('paperSearch').value='';
   renderPapers();
-  el('crumb').textContent = course.code + ' / ' + t.label;
+  el('crumb').textContent=course.code+' / '+t.label;
   view('papers');
 }
-
-function renderPapers() {
-  const q = el('paperSearch').value.toLowerCase().trim();
-  const list = PAPERS
-    .filter(p => p.code === course.code && p.type === type.id && (p.title + ' ' + (p.year || '')).toLowerCase().includes(q))
-    .sort((a, b) => String(b.year || '').localeCompare(String(a.year || '')) || a.title.localeCompare(b.title));
-  const box = el('paperList');
-  box.innerHTML = '';
-  if (!list.length) {
-    box.innerHTML = '<div class="empty"></div>';
-    box.firstChild.textContent = q ? 'No papers match your search.' : 'No papers have been uploaded to this section yet.';
+function renderPapers(){
+  const q=el('paperSearch').value.toLowerCase().trim();
+  const list=papers.filter(p=>courseMatches(p,course)&&p.paperType===type.id&&(p.title+' '+(p.year||'')).toLowerCase().includes(q))
+    .sort((a,b)=>String(b.year||'').localeCompare(String(a.year||''))||String(a.title||'').localeCompare(String(b.title||'')));
+  const box=el('paperList'); box.innerHTML='';
+  if(!list.length){
+    box.innerHTML='<div class="empty"></div>';
+    box.firstChild.textContent=q?'No papers match your search.':'No papers have been uploaded to this section yet.';
     return;
   }
-  list.forEach(p => {
-    const d = document.createElement('div');
-    d.className = 'doc';
-    d.innerHTML = '<span class="fileico">PDF</span><span class="docinfo"><strong></strong><small></small></span><button class="open" type="button">Open</button>';
-    d.querySelector('strong').textContent = p.title;
-    d.querySelector('small').textContent = type.label + (p.year ? ' · ' + p.year : '');
-    d.querySelector('button').onclick = () => openPaper(p);
+  list.forEach(p=>{
+    const d=document.createElement('div'); d.className='doc';
+    d.innerHTML='<span class="fileico">PDF</span><span class="docinfo"><strong></strong><small></small></span><button class="open" type="button">Open</button>';
+    d.querySelector('strong').textContent=p.title||'Past paper';
+    d.querySelector('small').textContent=type.label+(p.year?' \u00b7 '+p.year:'');
+    d.querySelector('button').onclick=()=>openPaper(p);
     box.append(d);
   });
 }
-
-function previewURL(url) {
-  const m = url.match(/\/d\/([\w-]+)/) || url.match(/[?&]id=([\w-]+)/);
-  return url.includes('drive.google.com') && m ? 'https://drive.google.com/file/d/' + m[1] + '/preview' : url;
+function openPaper(p){
+  el('vtitle').textContent=p.title||'Past paper';
+  const link=el('vlink'); link.href=p.fileUrl||p.url||'#'; link.style.display=(p.fileUrl||p.url)?'':'none';
+  const src=p.fileUrl||p.url||'';
+  el('vbody').innerHTML='';
+  if(src){
+    const f=document.createElement('iframe'); f.src=embedUrl(src); f.title=p.title||'Past paper';
+    f.style.cssText='width:100%;height:100%;border:0;background:#fff';
+    el('vbody').append(f);
+  } else {
+    el('vbody').innerHTML='<div class="empty">No file is attached to this past paper yet.</div>';
+  }
+  el('viewer').classList.remove('hidden'); document.body.style.overflow='hidden';
 }
-function openPaper(p) {
-  el('vtitle').textContent = p.title;
-  el('vlink').href = p.url;
-  const f = document.createElement('iframe');
-  f.src = previewURL(p.url); f.title = p.title;
-  el('vbody').innerHTML = ''; el('vbody').append(f);
-  el('viewer').classList.remove('hidden');
-  document.body.style.overflow = 'hidden';
-}
-function closeViewer() {
-  el('viewer').classList.add('hidden'); el('vbody').innerHTML = ''; document.body.style.overflow = '';
-}
-
-el('close').onclick = closeViewer;
-el('viewer').onclick = e => { if (e.target === el('viewer')) closeViewer(); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeViewer(); });
-el('backCourses').onclick = () => { view('courses'); el('crumb').textContent = 'Past papers'; };
-el('backTypes').onclick = () => selectCourse(course);
-el('courseSearch').oninput = e => {
-  const q = e.target.value.toLowerCase().trim();
-  document.querySelectorAll('.course').forEach(b => b.classList.toggle('hidden', !b.dataset.search.includes(q)));
-};
-el('paperSearch').oninput = renderPapers;
-el('year').textContent = new Date().getFullYear();
-renderCourses();
+function closeViewer(){el('viewer').classList.add('hidden'); el('vbody').innerHTML=''; document.body.style.overflow=''}
+el('close').onclick=closeViewer;
+el('viewer').onclick=e=>{if(e.target===el('viewer'))closeViewer()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeViewer()});
+el('backCourses').onclick=()=>{view('courses'); el('crumb').textContent='Past papers'};
+el('backTypes').onclick=()=>{if(course)selectCourse(course);else view('courses')};
+el('courseSearch').oninput=e=>{const q=e.target.value.toLowerCase().trim(); document.querySelectorAll('.course').forEach(b=>b.classList.toggle('hidden',!b.dataset.search.includes(q)))};
+el('paperSearch').oninput=renderPapers;
+el('year').textContent=new Date().getFullYear();
 </script>
 </body></html>
