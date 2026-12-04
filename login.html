@@ -42,6 +42,7 @@ main{min-height:calc(100vh - 130px);display:flex;align-items:center;padding:42px
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-analytics.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyCQ07NiBnLXoknEX6uOwv3vRmMO0LptxeM",
   authDomain: "nexus-tutorials.firebaseapp.com",
@@ -53,6 +54,7 @@ const firebaseConfig = {
 };
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const db = getFirestore(app);
 isSupported().then(supported => { if (supported) getAnalytics(app); }).catch(() => {});
 document.getElementById("year").textContent = new Date().getFullYear();
 function showMessage(el, message, type="error") { el.textContent=message; el.className=`status ${type}`; }
@@ -71,6 +73,20 @@ function friendlyError(error) {
  };
  return messages[error.code] || "Something went wrong. Please try again.";
 }
+// Ensure the signed-in user has a Firestore profile, then send them to the page
+// for their role: admin -> admin.html, tutor -> tutor.html, student -> dashboard.
+async function ensureProfileAndRoute(user){
+ try{
+  const ref=doc(db,"users",user.uid);
+  const snap=await getDoc(ref);
+  let role="student";
+  if(!snap.exists()){
+   await setDoc(ref,{fullName:user.displayName||"",email:user.email||"",role:"student",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+  }else{ role=snap.data().role||"student"; }
+  const dest=role==="admin"?"admin.html":role==="tutor"?"tutor.html":"dashboard.html";
+  window.location.href=dest;
+ }catch(e){console.warn("profile/route error",e);window.location.href="dashboard.html";}
+}
 const loginForm=document.getElementById("loginForm");
 loginForm.addEventListener("submit",async event=>{
  event.preventDefault();
@@ -78,12 +94,12 @@ loginForm.addEventListener("submit",async event=>{
  const password=document.getElementById("password").value;
  if(!loginForm.reportValidity()) return;
  const button=loginForm.querySelector('button[type="submit"]'); button.disabled=true; button.textContent="Signing in...";
- try { await signInWithEmailAndPassword(auth,email,password); window.location.href="dashboard.html"; }
+ try { const cred=await signInWithEmailAndPassword(auth,email,password); await ensureProfileAndRoute(cred.user); }
  catch(error){ showMessage(document.getElementById("loginMessage"),friendlyError(error)); button.disabled=false; button.textContent="Sign in"; }
 });
 document.getElementById("googleSignIn").addEventListener("click",async()=>{
  const button=document.getElementById("googleSignIn"); const msg=document.getElementById("googleMessage"); button.disabled=true; button.textContent="Connecting to Google...";
- try{const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});await signInWithPopup(auth,provider);window.location.href="dashboard.html";}
+ try{const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});const result=await signInWithPopup(auth,provider);await ensureProfileAndRoute(result.user);}
  catch(error){showMessage(msg,friendlyError(error));button.disabled=false;button.innerHTML='<svg class="google-icon" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.91c-.58 2.96-2.26 5.48-4.73 7.18l7.64 5.93c4.46-4.13 7.16-10.21 7.16-17.58z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.56 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.87l-7.64-5.93c-2.12 1.45-4.84 2.3-8.27 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continue with Google';}
 });
 document.getElementById("togglePassword").addEventListener("click",()=>{const input=document.getElementById("password");const btn=document.getElementById("togglePassword");const showing=input.type==="text";input.type=showing?"password":"text";btn.textContent=showing?"Show":"Hide";btn.setAttribute("aria-label",showing?"Show password":"Hide password");});
