@@ -73,7 +73,7 @@ Continue with Google
           </select><input id="tutorPhone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="WhatsApp number" required>
         </div></div>
         <div class="field"><label for="qualifications">Academic qualifications</label><textarea id="qualifications" rows="3" required placeholder="e.g. BSc Physics (in progress), Diploma, certificates..."></textarea></div>
-        <div class="field"><label for="institution">Institution attended</label><input id="institution" type="text" required placeholder="Name of university, college or school"></div>
+        <div class="field"><label for="tutorInstitution">Institution attended</label><input id="tutorInstitution" type="text" required placeholder="Name of university, college or school"></div>
         <div class="field"><label for="tutorCourses">Courses you can tutor</label><textarea id="tutorCourses" rows="3" required placeholder="List course names and codes, separated by commas"></textarea></div>
         <div class="field"><label for="experience">Teaching experience</label><textarea id="experience" rows="3" required placeholder="Describe your tutoring or teaching experience. If none, state that clearly."></textarea></div>
         <div class="field"><label for="biography">Biography <span style="font-weight:normal;color:#8792a3">(optional)</span></label><textarea id="biography" rows="4" placeholder="Tell us a little about yourself and your teaching approach"></textarea></div>
@@ -156,32 +156,65 @@ function friendlyError(error) {
 
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-// Signup dropdown options (institution, academic level, programme) are managed
-// by the admin in the config/signupOptions document. Load them so students pick
-// from lists the admin maintains. If the admin hasn't added any yet, the fields
-// become optional so signup still works.
-async function loadSignupOptions() {
-  const fill = (selId, items, label) => {
-    const sel = document.getElementById(selId);
-    if (!sel) return;
-    if (!items || !items.length) {
-      sel.innerHTML = `<option value="" selected>Not configured yet (skip)</option>`;
-      sel.required = false;
-      return;
-    }
-    sel.innerHTML = `<option value="" disabled selected>Select ${label}…</option>` + items.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+// Signup dropdown options are managed ENTIRELY by the admin under Signup Options
+// (config/signupOptions). Each institution carries its own programmes and years
+// of study, so the Programme and Year-of-study selects populate based on the
+// institution the student picks. Nothing is hardcoded: if the admin hasn't added
+// any institution yet, the selects show a "not configured" state and signup
+// cannot proceed until at least one institution is configured.
+let signupInstitutions = [];
+let selectedInstitution = null;
+
+function clearDependentSelects() {
+  const p = document.getElementById("programme");
+  const y = document.getElementById("academicLevel");
+  if (p) p.innerHTML = `<option value="" disabled selected>Select institution first…</option>`;
+  if (y) y.innerHTML = `<option value="" disabled selected>Select institution first…</option>`;
+}
+function fillInstitutionSelect() {
+  const sel = document.getElementById("institution");
+  if (!sel) return;
+  if (!signupInstitutions.length) {
+    sel.innerHTML = `<option value="" disabled selected>No institutions configured yet</option>`;
     sel.required = true;
-  };
+    clearDependentSelects();
+    return;
+  }
+  sel.innerHTML = `<option value="" disabled selected>Select your institution…</option>` +
+    signupInstitutions.map(i => `<option value="${esc(i.id)}">${esc(i.name)}</option>`).join("");
+  sel.required = true;
+  clearDependentSelects();
+}
+function onInstitutionChange() {
+  const sel = document.getElementById("institution");
+  const id = sel ? sel.value : "";
+  selectedInstitution = signupInstitutions.find(i => i.id === id) || null;
+  if (!selectedInstitution) { clearDependentSelects(); return; }
+  const progs = selectedInstitution.programmes || [];
+  const levels = selectedInstitution.academicLevels || [];
+  const p = document.getElementById("programme");
+  const y = document.getElementById("academicLevel");
+  if (p) p.innerHTML = progs.length
+    ? `<option value="" disabled selected>Select programme…</option>` + progs.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("")
+    : `<option value="" disabled selected>No programmes for this institution</option>`;
+  if (y) y.innerHTML = levels.length
+    ? `<option value="" disabled selected>Select year of study…</option>` + levels.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("")
+    : `<option value="" disabled selected>No years for this institution</option>`;
+}
+async function loadSignupOptions() {
   try {
     const snap = await getDoc(doc(db, "config", "signupOptions"));
-    const data = snap.exists() ? snap.data() : {};
-    fill("institution", data.institutions || [], "institution");
-    fill("academicLevel", data.academicLevels || [], "level");
-    fill("programme", data.programmes || [], "programme");
+    signupInstitutions = snap.exists() && Array.isArray(snap.data().institutions) ? snap.data().institutions : [];
   } catch (e) {
-    console.warn("Could not load signup options", e);
-    ["institution", "academicLevel", "programme"].forEach(id => fill(id, [], ""));
+    // Firestore read failed (e.g. security rules for signed-out users). Nothing
+    // is hardcoded, so the selects stay in the "not configured" state until the
+    // admin adds at least one institution.
+    console.warn("Could not load admin signup options.", e);
+    signupInstitutions = [];
   }
+  fillInstitutionSelect();
+  const sel = document.getElementById("institution");
+  if (sel) sel.addEventListener("change", onInstitutionChange);
 }
 loadSignupOptions();
 
@@ -276,15 +309,18 @@ if (signupForm) {
     try {
       const credential = await createUserWithEmailAndPassword(auth, email, password.value);
       await updateProfile(credential.user, { displayName: fullName });
-      const institution = document.getElementById("institution").value.trim();
+      const institutionId = document.getElementById("institution").value.trim();
+      const institution = (selectedInstitution && selectedInstitution.name) || institutionId;
       const academicLevel = document.getElementById("academicLevel").value.trim();
       const programme = document.getElementById("programme").value.trim();
       const phone = (document.getElementById("countryCode").value + " " + document.getElementById("phone").value.trim()).trim();
       // Create the Firestore profile — this is what makes the user visible in
-      // the users collection and gives them the default "student" role.
+      // the users collection and gives them the default "student" role. The
+      // institutionId links the student to the admin-managed institution so the
+      // dashboard can show the right courses when they unlock Full Access.
       await setDoc(doc(db, "users", credential.user.uid), {
         fullName, email, phone, role: "student",
-        institution, academicLevel, programme,
+        institution, institutionId, academicLevel, programme,
         createdAt: serverTimestamp(), updatedAt: serverTimestamp()
       });
       await sendEmailVerification(credential.user);
@@ -508,7 +544,7 @@ if (tutorForm) {
         whatsappCountryCode: document.getElementById("tutorCountryCode").value,
         whatsappNumber: document.getElementById("tutorPhone").value.trim(),
         academicQualifications: document.getElementById("qualifications").value.trim(),
-        institutionAttended: document.getElementById("institution").value.trim(),
+        institutionAttended: document.getElementById("tutorInstitution").value.trim(),
         coursesTheyCanTutor: document.getElementById("tutorCourses").value.trim(),
         teachingExperience: document.getElementById("experience").value.trim(),
         biography: document.getElementById("biography").value.trim(),
